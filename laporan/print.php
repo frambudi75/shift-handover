@@ -559,12 +559,6 @@ $appFullName = get_app_full_name();
             <?= format_jam($report['jam_serah_terima']) ?>
           </td>
         </tr>
-        <tr>
-          <td colspan="4" class="text-center font-bold" style="padding: 4px; background-color: <?= $report['status_validasi'] === 'TERVALIDASI' ? '#e2efda' : '#fff2cc' ?>; color: <?= $report['status_validasi'] === 'TERVALIDASI' ? '#276738' : '#b45309' ?>; font-size: 8.5pt;">
-            Status Validasi Serah Terima: 
-            <?= $report['status_validasi'] === 'TERVALIDASI' ? 'TERVALIDASI (LENGKAP)' : ($report['petugas_menerima_id'] ? 'MENUNGGU PENGESAHAN PETUGAS BARU' : 'MENUNGGU NAMA PETUGAS') ?>
-          </td>
-        </tr>
       </tbody>
     </table>
 
