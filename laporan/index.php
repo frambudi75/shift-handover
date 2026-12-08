@@ -95,14 +95,22 @@ $query = "
     SELECT l.*, s.nama_shift, m.nama_lokasi, 
            u1.nama_lengkap AS nama_menyerahkan, 
            u2.nama_lengkap AS nama_menerima,
-           (SELECT COUNT(*) FROM laporan_pekerjaan p WHERE p.laporan_id = l.id) AS total_tugas,
-           (SELECT COUNT(*) FROM laporan_pekerjaan p WHERE p.laporan_id = l.id AND p.status != 'Selesai') AS total_aktif,
-           (SELECT COUNT(*) FROM laporan_pekerjaan p WHERE p.laporan_id = l.id AND p.prioritas = 'Tinggi / Kritis' AND p.status != 'Selesai') AS total_kritis
+           COALESCE(agg.total_tugas, 0) AS total_tugas,
+           COALESCE(agg.total_aktif, 0) AS total_aktif,
+           COALESCE(agg.total_kritis, 0) AS total_kritis
     FROM laporan_serah_terima l
     JOIN master_shift s ON l.shift_id = s.id
     JOIN master_lokasi m ON l.lokasi_id = m.id
     JOIN users u1 ON l.petugas_menyerahkan_id = u1.id
     LEFT JOIN users u2 ON l.petugas_menerima_id = u2.id
+    LEFT JOIN (
+        SELECT laporan_id,
+               COUNT(*) AS total_tugas,
+               SUM(CASE WHEN status != 'Selesai' THEN 1 ELSE 0 END) AS total_aktif,
+               SUM(CASE WHEN prioritas = 'Tinggi / Kritis' AND status != 'Selesai' THEN 1 ELSE 0 END) AS total_kritis
+        FROM laporan_pekerjaan
+        GROUP BY laporan_id
+    ) agg ON agg.laporan_id = l.id
     WHERE {$whereSql}
     ORDER BY l.tanggal DESC, l.jam_serah_terima DESC
     LIMIT {$perPage} OFFSET {$offset}

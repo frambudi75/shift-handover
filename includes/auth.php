@@ -12,11 +12,18 @@ function current_user(): ?array {
     if (!is_logged_in()) {
         return null;
     }
-    
+
+    static $cachedUser = null;
+    static $cachedUserId = null;
+    $sessionUid = (int)$_SESSION['user_id'];
+    if ($cachedUser !== null && $cachedUserId === $sessionUid) {
+        return $cachedUser;
+    }
+
     global $pdo;
     if (isset($pdo)) {
-        $stmt = $pdo->prepare("SELECT id, nama_lengkap, username, email, no_wa, role, jabatan, foto, ttd_type, ttd_file FROM users WHERE id = :id");
-        $stmt->execute(['id' => $_SESSION['user_id']]);
+        $stmt = $pdo->prepare("SELECT id, nama_lengkap, username, email, no_wa, role, jabatan, foto, ttd_type, ttd_file FROM users WHERE id = :id AND status = 'aktif' LIMIT 1");
+        $stmt->execute(['id' => $sessionUid]);
         $u = $stmt->fetch();
         if ($u) {
             $_SESSION['nama_lengkap'] = $u['nama_lengkap'];
@@ -28,6 +35,8 @@ function current_user(): ?array {
             $_SESSION['foto']         = $u['foto'];
             $_SESSION['ttd_type']     = $u['ttd_type'] ?? 'barcode';
             $_SESSION['ttd_file']     = $u['ttd_file'] ?? null;
+            $cachedUser = $u;
+            $cachedUserId = $sessionUid;
             return $u;
         }
     }
