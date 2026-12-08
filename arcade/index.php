@@ -26,7 +26,7 @@ $pdo->exec("
 ");
 
 $monthKey = date('Y-m');
-$allowedGames = ['snake', 'g2048', 'reaction'];
+$allowedGames = ['snake', 'reaction'];
 
 // AJAX: Save score & return updated leaderboard
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -124,11 +124,6 @@ require_once __DIR__ . '/../includes/header.php';
             <i class="ph-bold ph-sparkle"></i>
             <span>Snake Neon</span>
           </button>
-          <button type="button" onclick="switchArcadeGame('g2048')" id="tab-g2048"
-                  class="arcade-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-[#f7f7fb] dark:bg-[#151828] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
-            <i class="ph-bold ph-grid-four"></i>
-            <span>2048</span>
-          </button>
           <button type="button" onclick="switchArcadeGame('reaction')" id="tab-reaction"
                   class="arcade-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-[#f7f7fb] dark:bg-[#151828] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 transition flex items-center gap-1.5 cursor-pointer">
             <i class="ph-bold ph-lightning"></i>
@@ -163,27 +158,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
       </div>
 
-      <!-- 2. 2048 -->
-      <div id="panel-g2048" class="arcade-panel hidden flex flex-col items-center gap-4">
-        <div id="grid2048" class="grid grid-cols-4 gap-2.5 p-3 rounded-2xl bg-slate-200 dark:bg-[#131522] w-[300px] sm:w-[340px]"></div>
-        <div class="flex flex-wrap items-center justify-center gap-2">
-          <button type="button" onclick="init2048()"
-                  class="px-5 py-2 rounded-xl bg-[#6558f5] hover:bg-[#5244e8] text-white text-xs font-extrabold shadow-sm transition cursor-pointer">
-            Game Baru 2048
-          </button>
-          <span class="text-[11px] text-slate-400">Gunakan Panah / WASD atau tombol arah</span>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 w-36 sm:hidden">
-          <div></div>
-          <button type="button" onclick="move2048('up')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-center"><i class="ph-bold ph-arrow-up"></i></button>
-          <div></div>
-          <button type="button" onclick="move2048('left')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-center"><i class="ph-bold ph-arrow-left"></i></button>
-          <button type="button" onclick="move2048('down')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-center"><i class="ph-bold ph-arrow-down"></i></button>
-          <button type="button" onclick="move2048('right')" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 flex justify-center"><i class="ph-bold ph-arrow-right"></i></button>
-        </div>
-      </div>
-
-      <!-- 3. REACTION SPEED TEST -->
+      <!-- 2. REACTION SPEED TEST -->
       <div id="panel-reaction" class="arcade-panel hidden flex flex-col items-center gap-4">
         <button type="button" id="reactionPad" onclick="handleReactionClick()"
                 class="w-full max-w-md h-64 rounded-3xl bg-[#6558f5] text-white flex flex-col items-center justify-center gap-2 p-6 text-center shadow-lg transition-colors cursor-pointer select-none">
@@ -271,7 +246,7 @@ require_once __DIR__ . '/../includes/header.php';
 
   function renderLeaderboard(gameKey, rows) {
     const list = document.getElementById('leaderboardList');
-    const labels = { snake: 'Snake Neon', g2048: '2048', reaction: 'Tes Fokus' };
+    const labels = { snake: 'Snake Neon', reaction: 'Tes Fokus' };
     document.getElementById('lbGameBadge').textContent = labels[gameKey] || gameKey;
 
     if (!rows || rows.length === 0) {
@@ -323,7 +298,6 @@ require_once __DIR__ . '/../includes/header.php';
     document.getElementById('tab-' + gameKey).className = 'arcade-tab px-4 py-2 rounded-xl text-xs font-extrabold bg-[#6558f5] text-white shadow-sm transition flex items-center gap-1.5 cursor-pointer';
     document.getElementById('currentScoreDisplay').textContent = '0';
     renderLeaderboard(gameKey, INITIAL_LEADERBOARDS[gameKey] || []);
-    if (gameKey === 'g2048' && board2048.length === 0) init2048();
   }
 
   // ==================== 1. SNAKE NEON ====================
@@ -388,85 +362,7 @@ require_once __DIR__ . '/../includes/header.php';
     nextDir = { x: dx, y: dy };
   }
 
-  // ==================== 2. 2048 ====================
-  let board2048 = [], score2048 = 0;
-  function init2048() {
-    board2048 = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
-    score2048 = 0;
-    addTile2048();
-    addTile2048();
-    render2048();
-  }
-  function addTile2048() {
-    const empty = [];
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (board2048[r][c] === 0) empty.push([r, c]);
-    if (empty.length === 0) return;
-    const [r, c] = empty[Math.floor(Math.random() * empty.length)];
-    board2048[r][c] = Math.random() < 0.9 ? 2 : 4;
-  }
-  function slideRow(row) {
-    let arr = row.filter(v => v !== 0);
-    for (let i = 0; i < arr.length - 1; i++) {
-      if (arr[i] === arr[i + 1]) {
-        arr[i] *= 2;
-        score2048 += arr[i];
-        arr[i + 1] = 0;
-      }
-    }
-    arr = arr.filter(v => v !== 0);
-    while (arr.length < 4) arr.push(0);
-    return arr;
-  }
-  function move2048(dir) {
-    const prev = JSON.stringify(board2048);
-    if (dir === 'left') {
-      board2048 = board2048.map(slideRow);
-    } else if (dir === 'right') {
-      board2048 = board2048.map(r => slideRow([...r].reverse()).reverse());
-    } else if (dir === 'up' || dir === 'down') {
-      for (let c = 0; c < 4; c++) {
-        let col = [board2048[0][c], board2048[1][c], board2048[2][c], board2048[3][c]];
-        if (dir === 'down') col.reverse();
-        col = slideRow(col);
-        if (dir === 'down') col.reverse();
-        for (let r = 0; r < 4; r++) board2048[r][c] = col[r];
-      }
-    }
-    if (JSON.stringify(board2048) !== prev) {
-      addTile2048();
-      render2048();
-      document.getElementById('currentScoreDisplay').textContent = String(score2048);
-      if (!canMove2048() && score2048 > 0) {
-        submitArcadeScore('g2048', score2048);
-      }
-    }
-  }
-  function canMove2048() {
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
-      if (board2048[r][c] === 0) return true;
-      if (r < 3 && board2048[r][c] === board2048[r + 1][c]) return true;
-      if (c < 3 && board2048[r][c] === board2048[r][c + 1]) return true;
-    }
-    return false;
-  }
-  function render2048() {
-    const el = document.getElementById('grid2048');
-    const colors = {
-      0: 'bg-slate-300/60 dark:bg-slate-800 text-transparent',
-      2: 'bg-white text-slate-800', 4: 'bg-indigo-50 text-slate-800',
-      8: 'bg-indigo-200 text-indigo-950', 16: 'bg-[#a5a1d4] text-white',
-      32: 'bg-[#6558f5] text-white', 64: 'bg-purple-600 text-white',
-      128: 'bg-emerald-500 text-white', 256: 'bg-amber-500 text-white',
-      512: 'bg-rose-500 text-white', 1024: 'bg-pink-600 text-white', 2048: 'bg-yellow-400 text-slate-900'
-    };
-    el.innerHTML = board2048.flat().map(v => {
-      const cls = colors[v] || 'bg-slate-900 text-white';
-      return `<div class="h-16 rounded-xl flex items-center justify-center font-black text-lg shadow-2xs ${cls}">${v || ''}</div>`;
-    }).join('');
-    document.getElementById('currentScoreDisplay').textContent = String(score2048);
-  }
-
-  // ==================== 3. REACTION SPEED TEST ====================
+  // ==================== 2. REACTION SPEED TEST ====================
   let reactState = 'idle', reactTimer = null, reactStart = 0;
   function handleReactionClick() {
     const pad = document.getElementById('reactionPad');
@@ -504,7 +400,7 @@ require_once __DIR__ . '/../includes/header.php';
   }
 
   document.addEventListener('keydown', function(e) {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && (activeGame === 'snake' || activeGame === 'g2048')) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key) && activeGame === 'snake') {
       const tag = (document.activeElement && document.activeElement.tagName) || '';
       if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
     }
@@ -513,11 +409,6 @@ require_once __DIR__ . '/../includes/header.php';
       else if (e.key === 'ArrowDown' || e.key === 's') setSnakeDir(0, 1);
       else if (e.key === 'ArrowLeft' || e.key === 'a') setSnakeDir(-1, 0);
       else if (e.key === 'ArrowRight' || e.key === 'd') setSnakeDir(1, 0);
-    } else if (activeGame === 'g2048') {
-      if (e.key === 'ArrowUp' || e.key === 'w') move2048('up');
-      else if (e.key === 'ArrowDown' || e.key === 's') move2048('down');
-      else if (e.key === 'ArrowLeft' || e.key === 'a') move2048('left');
-      else if (e.key === 'ArrowRight' || e.key === 'd') move2048('right');
     }
   });
 
