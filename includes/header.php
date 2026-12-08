@@ -122,11 +122,10 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
             <span class="sidebar-tooltip">Buat Serah Terima Baru</span>
           </a>
 
-          <!-- 3. Riwayat Laporan (with active SHIFT pill badge) -->
+          <!-- 3. Riwayat Laporan -->
           <a href="<?= BASE_URL ?>laporan/index" 
              class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'laporan_list' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-folders text-base xl:text-lg"></i>
-            <span class="absolute -right-1.5 -top-1 bg-[#68cfa3] text-[#181b2c] text-[6.5px] font-extrabold px-1 py-[1px] rounded-full shadow-sm tracking-tighter leading-none">SHIFT</span>
             <span class="sidebar-tooltip">Riwayat Laporan Shift</span>
           </a>
 
