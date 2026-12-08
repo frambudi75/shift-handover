@@ -11,6 +11,7 @@ $user = current_user();
 $userId = (int)$user['id'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $action = $_POST['action'] ?? '';
 
     if ($action === 'update_profile') {

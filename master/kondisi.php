@@ -11,6 +11,7 @@ require_admin();
 
 // Handle Form Submissions (Add / Edit / Toggle / Set Default / Delete)
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_csrf();
     $action = $_POST['action'] ?? '';
     
     if ($action === 'add') {

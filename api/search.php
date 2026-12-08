@@ -12,6 +12,10 @@ if (!is_logged_in()) {
     exit;
 }
 
+if (session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 $q = trim($_GET['q'] ?? '');
 if (mb_strlen($q) < 2) {
     echo json_encode(['success' => true, 'results' => []]);

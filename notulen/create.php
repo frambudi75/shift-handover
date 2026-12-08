@@ -36,6 +36,7 @@ if ($editId > 0) {
 $nomorOtomatis = $editRow ? $editRow['nomor_notulen'] : generate_nomor_notulen($pdo);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     try {
         $pdo->beginTransaction();
 

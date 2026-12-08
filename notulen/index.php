@@ -276,12 +276,15 @@ require_once __DIR__ . '/../includes/header.php';
                       <i class="ph-bold ph-printer text-sm"></i>
                     </a>
                     <?php if (is_admin() || $r['created_by'] == $user['id']): ?>
-                      <a href="<?= BASE_URL ?>notulen/delete?id=<?= $r['id'] ?>"
-                         onclick="return confirm('Hapus notulen <?= sanitize($r['nomor_notulen']) ?> secara permanen?')"
-                         title="Hapus Notulen"
-                         class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-500 hover:text-white transition">
-                        <i class="ph-bold ph-trash text-sm"></i>
-                      </a>
+                      <form method="POST" action="<?= BASE_URL ?>notulen/delete" class="inline"
+                            onsubmit="return confirm('Hapus notulen <?= sanitize($r['nomor_notulen']) ?> secara permanen?')">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="id" value="<?= (int)$r['id'] ?>" />
+                        <button type="submit" title="Hapus Notulen"
+                                class="p-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 hover:bg-rose-500 hover:text-white transition">
+                          <i class="ph-bold ph-trash text-sm"></i>
+                        </button>
+                      </form>
                     <?php endif; ?>
                   </div>
                 </td>

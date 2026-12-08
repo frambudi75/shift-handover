@@ -20,6 +20,9 @@ $role   = $user['role'] ?? 'user';
 $action = $_REQUEST['action'] ?? 'feed';
 
 if ($action === 'feed') {
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_write_close();
+    }
     $feed = bell_get_feed($pdo, $userId, $role);
     echo json_encode([
         'success' => true,
@@ -36,6 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['success' => false, 'message' => 'Method not allowed']);
     exit;
 }
+
+require_csrf(true);
 
 if ($action === 'mark_all_read') {
     bell_mark_all_read($pdo, $userId, $role);

@@ -81,7 +81,14 @@ $countStmt = $pdo->prepare("
     WHERE {$whereSql}
 ");
 $countStmt->execute($params);
-$totalRows = $countStmt->fetchColumn();
+$totalRows = (int)$countStmt->fetchColumn();
+
+// Pagination
+$perPage    = 25;
+$page       = max(1, (int)($_GET['page'] ?? 1));
+$totalPages = max(1, (int)ceil($totalRows / $perPage));
+$page       = min($page, $totalPages);
+$offset     = ($page - 1) * $perPage;
 
 // Fetch reports
 $query = "
@@ -98,6 +105,7 @@ $query = "
     LEFT JOIN users u2 ON l.petugas_menerima_id = u2.id
     WHERE {$whereSql}
     ORDER BY l.tanggal DESC, l.jam_serah_terima DESC
+    LIMIT {$perPage} OFFSET {$offset}
 ";
 $stmt = $pdo->prepare($query);
 $stmt->execute($params);
@@ -386,12 +394,15 @@ require_once __DIR__ . '/../includes/header.php';
 
                     <!-- Delete (Admin Only) -->
                     <?php if (is_admin()): ?>
-                      <a href="<?= BASE_URL ?>laporan/delete?id=<?= $r['id'] ?>" 
-                         onclick="return confirm('Hapus laporan <?= sanitize($r['nomor_laporan']) ?> secara permanen?')"
-                         title="Hapus Laporan (Admin)"
-                         class="p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-500 hover:text-white transition">
-                        <i class="ph-bold ph-trash text-sm"></i>
-                      </a>
+                      <form method="POST" action="<?= BASE_URL ?>laporan/delete" class="inline"
+                            onsubmit="return confirm('Hapus laporan <?= sanitize($r['nomor_laporan']) ?> secara permanen?')">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="id" value="<?= (int)$r['id'] ?>" />
+                        <button type="submit" title="Hapus Laporan (Admin)"
+                                class="p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-500 hover:text-white transition">
+                          <i class="ph-bold ph-trash text-sm"></i>
+                        </button>
+                      </form>
                     <?php endif; ?>
                   </div>
                 </td>
@@ -401,6 +412,47 @@ require_once __DIR__ . '/../includes/header.php';
         </tbody>
       </table>
     </div>
+
+    <?php if ($totalPages > 1): ?>
+      <?php
+        $qp = $_GET;
+        unset($qp['page']);
+        $buildPageUrl = function (int $p) use ($qp): string {
+            return BASE_URL . 'laporan/index?' . http_build_query(array_merge($qp, ['page' => $p]));
+        };
+        $startItem = $totalRows > 0 ? ($offset + 1) : 0;
+        $endItem   = min($offset + $perPage, $totalRows);
+      ?>
+      <div class="px-5 py-4 border-t border-slate-100 dark:border-slate-700/60 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50 dark:bg-slate-800/30">
+        <p class="text-xs font-medium text-slate-500 dark:text-slate-400">
+          Menampilkan <span class="font-bold text-slate-700 dark:text-slate-200"><?= $startItem ?>–<?= $endItem ?></span> dari <span class="font-bold text-slate-700 dark:text-slate-200"><?= $totalRows ?></span> laporan
+        </p>
+        <div class="flex items-center gap-1.5 flex-wrap justify-center">
+          <?php if ($page > 1): ?>
+            <a href="<?= sanitize($buildPageUrl($page - 1)) ?>"
+               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+              &laquo; Prev
+            </a>
+          <?php endif; ?>
+          <?php
+            $winStart = max(1, $page - 2);
+            $winEnd   = min($totalPages, $page + 2);
+            for ($p = $winStart; $p <= $winEnd; $p++):
+          ?>
+            <a href="<?= sanitize($buildPageUrl($p)) ?>"
+               class="px-3 py-1.5 rounded-xl text-xs font-bold transition <?= $p === $page ? 'bg-[#6558f5] text-white shadow-sm' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700' ?>">
+              <?= $p ?>
+            </a>
+          <?php endfor; ?>
+          <?php if ($page < $totalPages): ?>
+            <a href="<?= sanitize($buildPageUrl($page + 1)) ?>"
+               class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+              Next &raquo;
+            </a>
+          <?php endif; ?>
+        </div>
+      </div>
+    <?php endif; ?>
   </div>
 
 </div>

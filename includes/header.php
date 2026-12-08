@@ -9,6 +9,12 @@ require_login();
 $user = current_user();
 $current_page = $current_page ?? 'dashboard';
 $flashes = flash_get();
+$csrfToken = csrf_token();
+
+// Release PHP session lock early on GET requests so concurrent tabs/AJAX never queue
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET' && session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
 
 $appName     = get_app_name();
 $appFullName = get_app_full_name();
@@ -18,10 +24,15 @@ require_once __DIR__ . '/bell_helper.php';
 $bellFeed    = bell_get_feed($pdo, (int)($user['id'] ?? 0), $user['role'] ?? 'user');
 $bellUnread  = (int)($bellFeed['unread_count'] ?? 0);
 
-// Opportunistic auto system maintenance check for admin/superadmin
+// Opportunistic auto system maintenance check for admin/superadmin (deferred after response)
 if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
-    require_once __DIR__ . '/optimizer_helper.php';
-    check_and_run_auto_optimization($pdo);
+    register_shutdown_function(static function () use ($pdo) {
+        if (function_exists('fastcgi_finish_request')) {
+            @fastcgi_finish_request();
+        }
+        require_once __DIR__ . '/optimizer_helper.php';
+        @check_and_run_auto_optimization($pdo);
+    });
 }
 ?>
 <!DOCTYPE html>
@@ -29,6 +40,7 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="<?= sanitize($csrfToken) ?>" />
   <title><?= isset($page_title) ? sanitize($page_title) . ' — ' : '' ?><?= sanitize($appName) ?></title>
   <?php $faviconUrl = $appLogo ?: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236558f5'/%3E%3Cpath d='M10 10h12v2H10zm0 5h12v2H10zm0 5h8v2h-8z' fill='white'/%3E%3C/svg%3E"; ?>
   <link rel="icon" href="<?= $faviconUrl ?>" />

@@ -10,7 +10,7 @@ DirectoryIndex index.php dashboard.php
 Options -Indexes +FollowSymLinks
 
 # 3. Protect Sensitive Files & Directories
-<FilesMatch "^\.|\.env|composer\.(json|lock)|Dockerfile|docker-compose\.yml|tailwind\.config\.js|\.(sql|md|log)$">
+<FilesMatch "^\.(?!well-known)|\.env|composer\.(json|lock)|Dockerfile|docker-compose\.yml|tailwind\.config\.js|\.(sql|md|log)$">
     Require all denied
 </FilesMatch>
 

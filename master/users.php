@@ -26,6 +26,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'download_template') {
 
 // Handle User Actions (Add, Edit, Edit Role, Toggle Status, Reset Password, Delete, Import CSV)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $action = $_POST['action'] ?? '';
 
     if ($action === 'add') {

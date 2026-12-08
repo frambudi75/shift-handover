@@ -39,6 +39,7 @@ if ($editId > 0) {
 
 // Handle Form Submission
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     try {
         $pdo->beginTransaction();
 

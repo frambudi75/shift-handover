@@ -19,6 +19,7 @@ function save_ldap_setting(PDO $pdo, string $key, string $val): void {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $action = $_POST['action'] ?? 'save';
 
     // Simpan konfigurasi terlebih dahulu untuk aksi save / test / sync

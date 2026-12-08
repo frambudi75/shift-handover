@@ -11,6 +11,7 @@ require_admin();
 
 // Handle Add / Edit / Toggle Status
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $action   = $_POST['action'] ?? '';
     $id       = (int)($_POST['id'] ?? 0);
     $nama     = trim($_POST['nama_shift'] ?? '');

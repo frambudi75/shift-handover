@@ -10,7 +10,15 @@ require_login();
 $user = current_user();
 ensure_notulen_tables($pdo);
 
-$id = (int)($_GET['id'] ?? 0);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    flash_set('error', 'Metode tidak valid untuk menghapus notulen.');
+    header('Location: ' . BASE_URL . 'notulen/index');
+    exit;
+}
+
+require_csrf();
+
+$id = (int)($_POST['id'] ?? 0);
 $stmt = $pdo->prepare("SELECT * FROM notulen_meeting WHERE id = :id LIMIT 1");
 $stmt->execute(['id' => $id]);
 $row = $stmt->fetch();

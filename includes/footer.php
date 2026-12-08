@@ -824,10 +824,47 @@
         };
       }
 
-      // 2. Anti-Double-Submit + Loading Spinner for POST forms
+      // 2. Global CSRF Auto-Injection (Forms + Fetch) & Anti-Double-Submit
+      const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+      const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : '';
+
+      function ensureFormCsrf(form) {
+        if (!csrfToken || !form || (form.method || '').toUpperCase() !== 'POST') return;
+        if (!form.querySelector('input[name="csrf_token"]')) {
+          const inp = document.createElement('input');
+          inp.type = 'hidden';
+          inp.name = 'csrf_token';
+          inp.value = csrfToken;
+          form.appendChild(inp);
+        }
+      }
+
+      if (csrfToken) {
+        document.querySelectorAll('form[method="POST"], form[method="post"]').forEach(ensureFormCsrf);
+        const origFetch = window.fetch;
+        if (typeof origFetch === 'function') {
+          window.fetch = function(input, init) {
+            init = init || {};
+            const method = (init.method || (input && input.method) || 'GET').toUpperCase();
+            const url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+            const isSameOrigin = !url || url.startsWith('/') || url.startsWith(window.location.origin);
+            if (isSameOrigin && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+              const headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined) || {});
+              if (!headers.has('X-CSRF-Token')) {
+                headers.set('X-CSRF-Token', csrfToken);
+              }
+              init.headers = headers;
+            }
+            return origFetch.call(this, input, init);
+          };
+        }
+      }
+
       document.addEventListener('submit', function(e) {
         const form = e.target;
-        if (!form || (form.method || '').toUpperCase() !== 'POST' || form.target === '_blank') return;
+        if (!form || (form.method || '').toUpperCase() !== 'POST') return;
+        ensureFormCsrf(form);
+        if (form.target === '_blank') return;
         const btn = e.submitter || form.querySelector('button[type="submit"]');
         if (!btn || btn.dataset.noLock === '1') return;
 

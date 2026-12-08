@@ -15,6 +15,7 @@ $stmt->execute(['id' => $id]);
 $notulen = $stmt->fetch();
 
 if (!$notulen) {
+    http_response_code(404);
     die('Notulen tidak ditemukan.');
 }
 

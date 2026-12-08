@@ -16,6 +16,7 @@ ensure_aset_tables($pdo);
 $folderId = max(0, (int)($_GET['folder'] ?? $_POST['redirect_folder'] ?? 0));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $action = $_POST['action'] ?? '';
 
     if ($action === 'add_folder') {

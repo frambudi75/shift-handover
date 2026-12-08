@@ -438,3 +438,56 @@ function get_report_share_token(int $reportId, string $nomorLaporan): string {
     $secret = get_setting('cron_secret_key', 'omit-handover-share-secret-v1');
     return substr(hash_hmac('sha256', "share:{$reportId}:{$nomorLaporan}", $secret), 0, 24);
 }
+
+/**
+ * Generate or return per-session CSRF token.
+ */
+function csrf_token(): string {
+    if (session_status() === PHP_SESSION_NONE) {
+        return '';
+    }
+    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+/**
+ * Render hidden CSRF input field for HTML forms.
+ */
+function csrf_field(): string {
+    return '<input type="hidden" name="csrf_token" value="' . sanitize(csrf_token()) . '" />';
+}
+
+/**
+ * Verify CSRF token from POST payload or X-CSRF-Token header.
+ */
+function verify_csrf_token(?string $token = null): bool {
+    $sessionToken = $_SESSION['csrf_token'] ?? '';
+    if (!is_string($sessionToken) || $sessionToken === '') {
+        return false;
+    }
+    $provided = $token ?? ($_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? ''));
+    if (!is_string($provided) || $provided === '') {
+        return false;
+    }
+    return hash_equals($sessionToken, $provided);
+}
+
+/**
+ * Enforce valid CSRF token on state-changing requests.
+ */
+function require_csrf(bool $isJson = false): void {
+    if (!verify_csrf_token()) {
+        if ($isJson) {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['success' => false, 'message' => 'Sesi keamanan (CSRF) tidak valid atau kedaluwarsa. Silakan muat ulang halaman.']);
+            exit;
+        }
+        flash_set('error', 'Permintaan ditolak (token keamanan tidak valid atau kedaluwarsa). Silakan coba lagi.');
+        $ref = $_SERVER['HTTP_REFERER'] ?? (BASE_URL . 'dashboard');
+        header('Location: ' . $ref);
+        exit;
+    }
+}

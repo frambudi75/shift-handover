@@ -20,6 +20,7 @@ if ($id <= 0) {
 
 // Handle quick inline status update for an action item
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_item_id'], $_POST['new_status'])) {
+    require_csrf();
     $itemId = (int)$_POST['action_item_id'];
     $newSt  = $_POST['new_status'];
     if (in_array($newSt, ['Belum Mulai', 'Berjalan', 'Selesai'], true)) {

@@ -80,6 +80,8 @@ if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $reqDate)) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $isJsonReq = !empty($_SERVER['HTTP_X_REQUESTED_WITH']) || (strpos($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json') !== false);
+    require_csrf($isJsonReq);
     $action = $_POST['action'] ?? '';
 
     if ($action === 'add_task' || $action === 'save_task') {

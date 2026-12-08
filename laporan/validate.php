@@ -9,6 +9,7 @@ require_login();
 $user = current_user();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf();
     $laporan_id = (int)($_POST['laporan_id'] ?? 0);
     $jenis_ttd  = $user['ttd_type'] ?? 'barcode';
     if (!empty($_POST['jenis_ttd_menerima'])) {

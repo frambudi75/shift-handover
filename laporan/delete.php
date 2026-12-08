@@ -7,7 +7,15 @@ require_once __DIR__ . '/../includes/functions.php';
 
 require_admin();
 
-$id = (int)($_GET['id'] ?? 0);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    flash_set('error', 'Metode tidak valid untuk menghapus laporan.');
+    header('Location: ' . BASE_URL . 'laporan/index');
+    exit;
+}
+
+require_csrf();
+
+$id = (int)($_POST['id'] ?? 0);
 if ($id > 0) {
     // Delete files if any
     $stmt = $pdo->prepare("SELECT foto_1, foto_2, foto_3, nomor_laporan FROM laporan_serah_terima WHERE id = :id");

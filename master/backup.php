@@ -37,6 +37,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'download') {
 
 // Handle Form Submissions & Actions (POST)
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_csrf();
     $action = $_POST['action'] ?? '';
 
     if ($action === 'backup_db') {

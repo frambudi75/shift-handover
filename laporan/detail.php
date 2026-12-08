@@ -34,6 +34,7 @@ try {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_comment') {
+    require_csrf();
     $komentar = trim($_POST['komentar'] ?? '');
     if ($komentar !== '') {
         $pdo->prepare("INSERT INTO laporan_comments (laporan_id, user_id, nama_user, role_user, komentar) VALUES (:lid, :uid, :nama, :role, :kom)")
