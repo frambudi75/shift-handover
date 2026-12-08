@@ -926,6 +926,33 @@
           if (qs && !qs.classList.contains('hidden')) qs.classList.add('hidden');
         }
       });
+
+      // 4. Instant Hover/Touch Prefetch for Internal Navigation Links
+      const prefetched = new Set();
+      function prefetchUrl(el) {
+        const a = el && el.closest ? el.closest('a[href]') : null;
+        if (!a) return;
+        const href = a.getAttribute('href') || '';
+        if (!href || href.startsWith('#') || href.startsWith('javascript:') || a.target === '_blank') return;
+        if (/logout|delete|export|download|print/i.test(href)) return;
+        if (prefetched.has(href)) return;
+        try {
+          const u = new URL(href, window.location.origin);
+          if (u.origin !== window.location.origin || u.href === window.location.href) return;
+          prefetched.add(href);
+          const link = document.createElement('link');
+          link.rel = 'prefetch';
+          link.as = 'document';
+          link.href = u.href;
+          document.head.appendChild(link);
+        } catch (err) {}
+      }
+      document.addEventListener('pointerenter', function(e) {
+        prefetchUrl(e.target);
+      }, { capture: true, passive: true });
+      document.addEventListener('touchstart', function(e) {
+        prefetchUrl(e.target);
+      }, { capture: true, passive: true });
     })();
   </script>
 
