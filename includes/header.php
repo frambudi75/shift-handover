@@ -158,6 +158,13 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
             <span class="sidebar-tooltip">Kanban &amp; Catatan Pribadi</span>
           </a>
 
+          <!-- 4e. Break Room & Arcade Shift -->
+          <a href="<?= BASE_URL ?>arcade/index" 
+             class="sidebar-btn group relative w-10 h-10 rounded-[14px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'arcade' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+            <i class="ph-fill ph-game-controller text-lg"></i>
+            <span class="sidebar-tooltip">Break Room &amp; Arcade Shift</span>
+          </a>
+
           <?php if (is_admin()): ?>
             <div class="w-6 h-[1px] bg-white/20 my-1 shrink-0"></div>
 

@@ -103,6 +103,10 @@
               <i class="ph-fill ph-kanban text-lg"></i>
               <span>Kanban &amp; Catatan Pribadi</span>
             </a>
+            <a href="<?= BASE_URL ?>arcade/index" class="flex items-center gap-3 px-4 py-3 rounded-2xl transition <?= $current_page === 'arcade' ? 'bg-white text-[#6558f5] shadow-md' : 'text-white/85 hover:bg-white/15' ?>">
+              <i class="ph-fill ph-game-controller text-lg"></i>
+              <span>Break Room &amp; Arcade</span>
+            </a>
 
             <?php if (is_admin()): ?>
               <div class="pt-3 pb-1 border-t border-white/20 mt-3">
