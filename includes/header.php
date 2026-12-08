@@ -107,60 +107,60 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
 
       <!-- Purple vertical bar -->
       <div class="sidebar-body">
-        <div class="flex flex-col items-center gap-0.5 xl:gap-1 w-full overflow-y-auto no-scrollbar py-0.5">
+        <div class="flex flex-col items-center gap-0.5 xl:gap-1 w-full overflow-y-auto no-scrollbar py-1">
           <!-- 1. Dashboard -->
           <a href="<?= BASE_URL ?>dashboard" 
-             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'dashboard' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'dashboard' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-squares-four text-base xl:text-lg"></i>
             <span class="sidebar-tooltip">Dashboard Overview</span>
           </a>
 
           <!-- 2. Buat Serah Terima Baru -->
           <a href="<?= BASE_URL ?>laporan/create" 
-             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'laporan_create' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'laporan_create' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-file-plus text-base xl:text-lg"></i>
             <span class="sidebar-tooltip">Buat Serah Terima Baru</span>
           </a>
 
           <!-- 3. Riwayat Laporan (with active SHIFT pill badge) -->
           <a href="<?= BASE_URL ?>laporan/index" 
-             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'laporan_list' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'laporan_list' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-folders text-base xl:text-lg"></i>
-            <span class="absolute -right-2.5 top-1.5 bg-[#68cfa3] text-[#181b2c] text-[7px] font-extrabold px-1.5 py-[1px] rounded-full shadow-sm tracking-tighter">SHIFT</span>
+            <span class="absolute -right-1.5 -top-1 bg-[#68cfa3] text-[#181b2c] text-[6.5px] font-extrabold px-1 py-[1px] rounded-full shadow-sm tracking-tighter leading-none">SHIFT</span>
             <span class="sidebar-tooltip">Riwayat Laporan Shift</span>
           </a>
 
           <!-- 4. Rekap Harian (Logbook) -->
           <a href="<?= BASE_URL ?>rekap/index" 
-             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'rekap' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'rekap' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-calendar-check text-base xl:text-lg"></i>
             <span class="sidebar-tooltip">Rekap Logbook</span>
           </a>
 
           <!-- 4b. Notulen Meeting & Briefing -->
           <a href="<?= BASE_URL ?>notulen/index" 
-             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'notulen' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'notulen' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-notepad text-base xl:text-lg"></i>
             <span class="sidebar-tooltip">Notulen Meeting &amp; Briefing</span>
           </a>
 
           <!-- 4c. Log Kunci & Aset Shift (Publik) -->
           <a href="<?= BASE_URL ?>aset/index" 
-             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'aset' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'aset' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-key text-base xl:text-lg"></i>
             <span class="sidebar-tooltip">Log Kunci &amp; Aset Shift (Publik)</span>
           </a>
 
           <!-- 4d. Kanban & Catatan Pribadi (Privat) -->
           <a href="<?= BASE_URL ?>kanban/index" 
-             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'kanban' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'kanban' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-kanban text-base xl:text-lg"></i>
             <span class="sidebar-tooltip">Kanban &amp; Catatan Pribadi</span>
           </a>
 
           <!-- 4e. Break Room & Arcade Shift -->
           <a href="<?= BASE_URL ?>arcade/index" 
-             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'arcade' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'arcade' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-game-controller text-base xl:text-lg"></i>
             <span class="sidebar-tooltip">Break Room &amp; Arcade Shift</span>
           </a>
@@ -171,14 +171,14 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
             <!-- 5. Master Operasional (Shift, Lokasi, Kondisi) -->
             <?php $is_master_ops = in_array($current_page, ['master_shift', 'master_lokasi', 'master_kondisi']); ?>
             <a href="<?= BASE_URL ?>master/shift" 
-               class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $is_master_ops ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+               class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $is_master_ops ? 'sidebar-btn-active' : 'text-white/80' ?>">
               <i class="ph-fill ph-sliders-horizontal text-base xl:text-lg"></i>
               <span class="sidebar-tooltip">Master Operasional (Shift, Lokasi, Kondisi)</span>
             </a>
 
             <!-- 7. Kelola Pengguna -->
             <a href="<?= BASE_URL ?>master/users" 
-               class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'master_users' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+               class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'master_users' ? 'sidebar-btn-active' : 'text-white/80' ?>">
               <i class="ph-fill ph-users-three text-base xl:text-lg"></i>
               <span class="sidebar-tooltip">Kelola Pengguna Sistem</span>
             </a>
@@ -186,28 +186,28 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
             <?php if (is_superadmin()): ?>
               <!-- 8. Pengaturan & Logo (Superadmin Only) -->
               <a href="<?= BASE_URL ?>master/pengaturan" 
-                 class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'master_pengaturan' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+                 class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'master_pengaturan' ? 'sidebar-btn-active' : 'text-white/80' ?>">
                 <i class="ph-fill ph-gear text-base xl:text-lg"></i>
                 <span class="sidebar-tooltip">Pengaturan Sistem &amp; Logo</span>
               </a>
 
               <!-- 9. Backup & Disaster Recovery (Superadmin Only) -->
               <a href="<?= BASE_URL ?>master/backup" 
-                 class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'master_backup' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+                 class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'master_backup' ? 'sidebar-btn-active' : 'text-white/80' ?>">
                 <i class="ph-fill ph-database text-base xl:text-lg"></i>
                 <span class="sidebar-tooltip">Pusat Backup &amp; Pemulihan Sistem</span>
               </a>
 
               <!-- 10. Audit Trail (Superadmin Only) -->
               <a href="<?= BASE_URL ?>audit" 
-                 class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'audit' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+                 class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'audit' ? 'sidebar-btn-active' : 'text-white/80' ?>">
                 <i class="ph-fill ph-fingerprint text-base xl:text-lg"></i>
                 <span class="sidebar-tooltip">Audit Trail &amp; Log Aktivitas</span>
               </a>
 
               <!-- 11. Integrasi LDAP (Superadmin Only) -->
               <a href="<?= BASE_URL ?>master/ldap" 
-                 class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'master_ldap' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+                 class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'master_ldap' ? 'sidebar-btn-active' : 'text-white/80' ?>">
                 <i class="ph-fill ph-tree-structure text-base xl:text-lg"></i>
                 <span class="sidebar-tooltip">Integrasi Server LDAP</span>
               </a>
@@ -218,21 +218,21 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
 
           <!-- 8. Profil & Keamanan Akun -->
           <a href="<?= BASE_URL ?>profile" 
-             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'profile' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'profile' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-user-circle text-base xl:text-lg"></i>
             <span class="sidebar-tooltip">Profil Saya</span>
           </a>
 
           <!-- 9. Informasi Sistem & Pembaruan -->
           <a href="<?= BASE_URL ?>info" 
-             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 shrink-0 <?= $current_page === 'info' ? 'bg-white text-[#6558f5] shadow-md scale-105' : 'text-white/80 hover:text-white hover:bg-white/15 hover:scale-105' ?>">
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'info' ? 'sidebar-btn-active' : 'text-white/80' ?>">
             <i class="ph-fill ph-info text-base xl:text-lg"></i>
             <span class="sidebar-tooltip">Informasi Sistem &amp; Update</span>
           </a>
         </div>
 
         <!-- Bottom Cloud Sync / Reload Button with Smooth Micro-spin -->
-        <button onclick="triggerCloudSync()" type="button" class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[12px] flex items-center justify-center transition-all duration-200 text-white/80 hover:text-white hover:bg-white/15 hover:scale-105 active:scale-95 shrink-0 mt-0.5" title="Sinkronisasi Data">
+        <button onclick="triggerCloudSync()" type="button" class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center text-white/80 active:scale-95 shrink-0 mt-0.5" title="Sinkronisasi Data">
           <i id="sync-sidebar-icon" class="ph-bold ph-arrows-clockwise text-base xl:text-lg transition-transform duration-500"></i>
           <span class="sidebar-tooltip">Sinkronisasi Database (Siap)</span>
         </button>
