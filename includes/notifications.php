@@ -301,9 +301,20 @@ function send_smtp_email(?string $toEmail, ?string $toName = null, string $subje
         $res = $readResponse();
         $code = (int)substr($res, 0, 3);
         if ($expectCode !== null && $code !== (int)$expectCode) {
-            $displayCmd = ($logLabel === 'PASSWORD') ? '[AUTH PASSWORD MASKED]' : (($logLabel === 'USERNAME') ? '[AUTH USERNAME]' : $cmd);
+            if ($logLabel === 'PASSWORD') {
+                $displayCmd = '[AUTH PASSWORD MASKED]';
+            } elseif ($logLabel === 'USERNAME') {
+                $displayCmd = '[AUTH USERNAME]';
+            } elseif ($logLabel === 'DATA_BODY') {
+                $displayCmd = '[EMAIL BODY / ATTACHMENT]';
+            } else {
+                $displayCmd = $cmd;
+            }
             if (str_contains($res, '535') || str_contains($res, 'BadCredentials') || str_contains($res, 'Username and Password not accepted')) {
                 throw new Exception("Autentikasi Gmail Ditolak (535 Bad Credentials). Jika menggunakan Gmail (smtp.gmail.com), Anda WAJIB menggunakan 'Sandi Aplikasi' (App Password 16 karakter dari https://myaccount.google.com/apppasswords) dan mengaktifkan Verifikasi 2 Langkah, BUKAN password biasa akun Google Anda.");
+            }
+            if ($logLabel === 'DATA_BODY' && ($code === 554 || $code === 552 || stripos($res, 'spam') !== false)) {
+                throw new Exception("Server email menolak pesan/lampiran ({$res}). Jika mengirim Full System Backup (.zip berisi file PHP/JS), filter spam/antivirus server email umumnya memblokirnya — gunakan backup Database (.sql/.zip) atau kirim via Discord.");
             }
             throw new Exception("SMTP Error pada perintah {$displayCmd}: {$res}");
         }
@@ -372,7 +383,10 @@ function send_smtp_email(?string $toEmail, ?string $toName = null, string $subje
             $headers[] = "Content-Transfer-Encoding: 8bit";
             $fullData = implode("\r\n", $headers) . "\r\n\r\n" . $htmlBody . "\r\n.";
         }
-        $sendCommand($fullData, 250);
+        if (!empty($attachmentPath)) {
+            stream_set_timeout($socket, 30);
+        }
+        $sendCommand($fullData, 250, 'DATA_BODY');
 
         $sendCommand("QUIT", 221);
         fclose($socket);
