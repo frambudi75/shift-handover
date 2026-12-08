@@ -100,6 +100,52 @@ html.dark body {
   padding: 12px 0;
   box-shadow: 8px 0 28px -6px rgba(101, 88, 245, 0.4);
   max-height: calc(100vh - 150px);
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), padding 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sidebar-label {
+  display: none;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 768px) {
+  #app-shell > header,
+  #app-shell > main {
+    transition: padding-left 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  #app-shell.sidebar-expanded .curved-sidebar-wrapper {
+    width: 214px;
+  }
+  #app-shell.sidebar-expanded .sidebar-body {
+    width: 210px;
+    align-items: stretch;
+    padding: 12px 10px;
+  }
+  #app-shell.sidebar-expanded .sidebar-btn {
+    width: 100% !important;
+    justify-content: flex-start !important;
+    padding: 0 12px !important;
+    gap: 10px;
+  }
+  #app-shell.sidebar-expanded .sidebar-label {
+    display: inline-block;
+  }
+  #app-shell.sidebar-expanded .sidebar-shift-pill {
+    position: static !important;
+    margin-left: auto;
+  }
+  #app-shell.sidebar-expanded > header,
+  #app-shell.sidebar-expanded > main {
+    padding-left: 234px !important;
+  }
+  #app-shell.sidebar-expanded ~ #pc-sidebar-tooltip,
+  body.sidebar-expanded #pc-sidebar-tooltip {
+    display: none !important;
+  }
 }
 
 /* Hide scrollbar utility */

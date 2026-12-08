@@ -641,11 +641,13 @@ require_once __DIR__ . '/../includes/header.php';
                       <i class="ph-bold ph-package"></i>
                       <span>Full Sistem &amp; DB</span>
                     </span>
+                    <div class="text-[10px] text-slate-400 mt-1">Email (Link Unduh) &bull; Discord</div>
                   <?php else: ?>
                     <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-[#6558f5] dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800">
                       <i class="ph-bold ph-database"></i>
                       <span>Database MySQL</span>
                     </span>
+                    <div class="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1">Lampiran Email &bull; Discord</div>
                   <?php endif; ?>
                 </td>
                 <td class="py-3.5 px-4 whitespace-nowrap font-mono font-bold text-slate-700 dark:text-slate-200">

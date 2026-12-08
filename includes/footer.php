@@ -1,5 +1,34 @@
     </main>
 
+    <!-- Mobile Bottom Navigation Bar (Mobile Only) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#131522]/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800/80 px-2 py-1.5 flex items-center justify-around shadow-[0_-8px_24px_-6px_rgba(15,23,42,0.12)]">
+      <a href="<?= BASE_URL ?>dashboard"
+         class="flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold transition <?= $current_page === 'dashboard' ? 'text-[#6558f5]' : 'text-slate-500 dark:text-slate-400' ?>">
+        <i class="ph-fill ph-squares-four text-xl"></i>
+        <span>Home</span>
+      </a>
+      <a href="<?= BASE_URL ?>laporan/index"
+         class="flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold transition <?= $current_page === 'laporan_list' ? 'text-[#6558f5]' : 'text-slate-500 dark:text-slate-400' ?>">
+        <i class="ph-fill ph-folders text-xl"></i>
+        <span>Riwayat</span>
+      </a>
+      <a href="<?= BASE_URL ?>laporan/create"
+         class="flex flex-col items-center justify-center -mt-4 w-12 h-12 rounded-2xl bg-[#6558f5] text-white shadow-lg shadow-[#6558f5]/40 active:scale-95 transition"
+         title="Buat Serah Terima">
+        <i class="ph-bold ph-plus text-xl"></i>
+      </a>
+      <a href="<?= BASE_URL ?>aset/index"
+         class="flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold transition <?= $current_page === 'aset' ? 'text-[#6558f5]' : 'text-slate-500 dark:text-slate-400' ?>">
+        <i class="ph-fill ph-key text-xl"></i>
+        <span>Aset</span>
+      </a>
+      <button type="button" onclick="toggleMobileMenu()"
+              class="flex flex-col items-center justify-center gap-0.5 px-3 py-1 rounded-xl text-[10px] font-bold text-slate-500 dark:text-slate-400">
+        <i class="ph-bold ph-list text-xl"></i>
+        <span>Menu</span>
+      </button>
+    </nav>
+
     <!-- Mobile drawer sidebar -->
     <div id="mobileDrawer" class="fixed inset-0 z-50 transform -translate-x-full transition-transform duration-300 md:hidden flex">
       <!-- Backdrop -->
@@ -812,6 +841,17 @@
 
   <script>
     (function() {
+      // 0. Expandable Desktop Sidebar Toggle
+      window.toggleSidebarExpand = function() {
+        const shell = document.getElementById('app-shell');
+        if (!shell) return;
+        const expanded = shell.classList.toggle('sidebar-expanded');
+        document.body.classList.toggle('sidebar-expanded', expanded);
+        localStorage.setItem('sidebarExpanded', expanded ? '1' : '0');
+        const tt = document.getElementById('pc-sidebar-tooltip');
+        if (tt && expanded) tt.classList.remove('is-visible');
+      };
+
       // 1. Back-to-Top on <main> scroll
       const mainEl = document.querySelector('main');
       const topBtn = document.getElementById('btnBackToTop');
