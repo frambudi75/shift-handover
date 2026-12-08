@@ -11,8 +11,24 @@ body {
   transition: background 0.4s ease;
 }
 
+html.dark {
+  color-scheme: dark;
+}
+
 html.dark body {
   background: linear-gradient(135deg, #0b0c14 0%, #121424 50%, #090a10 100%);
+  color: #e2e8f0;
+}
+
+html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+html.dark select,
+html.dark textarea {
+  color: #e2e8f0;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #64748b;
 }
 
 /* Keyframe Animations */

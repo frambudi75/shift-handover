@@ -132,7 +132,7 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="flex items-center gap-3 text-xs font-extrabold">
-          <span class="text-slate-400">Skor: <strong id="currentScoreDisplay" class="text-[#6558f5] text-sm">0</strong></span>
+          <span class="text-slate-400">Skor: <strong id="currentScoreDisplay" class="text-[#6558f5] dark:text-indigo-300 text-sm">0</strong></span>
         </div>
       </div>
 
@@ -216,9 +216,9 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="setBreakMinutes(5)" class="flex-1 py-1.5 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] text-[11px] font-bold hover:bg-indigo-50 cursor-pointer">5m</button>
-          <button type="button" onclick="setBreakMinutes(10)" class="flex-1 py-1.5 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] text-[11px] font-bold hover:bg-indigo-50 cursor-pointer">10m</button>
-          <button type="button" onclick="setBreakMinutes(15)" class="flex-1 py-1.5 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] text-[11px] font-bold hover:bg-indigo-50 cursor-pointer">15m</button>
+          <button type="button" onclick="setBreakMinutes(5)" class="flex-1 py-1.5 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] text-slate-700 dark:text-slate-200 text-[11px] font-bold hover:bg-indigo-50 dark:hover:bg-slate-800 cursor-pointer">5m</button>
+          <button type="button" onclick="setBreakMinutes(10)" class="flex-1 py-1.5 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] text-slate-700 dark:text-slate-200 text-[11px] font-bold hover:bg-indigo-50 dark:hover:bg-slate-800 cursor-pointer">10m</button>
+          <button type="button" onclick="setBreakMinutes(15)" class="flex-1 py-1.5 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] text-slate-700 dark:text-slate-200 text-[11px] font-bold hover:bg-indigo-50 dark:hover:bg-slate-800 cursor-pointer">15m</button>
           <button type="button" id="breakStartBtn" onclick="toggleBreakTimer()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-extrabold cursor-pointer">Mulai</button>
         </div>
       </div>
@@ -230,7 +230,7 @@ require_once __DIR__ . '/../includes/header.php';
             <i class="ph-fill ph-ranking text-amber-500"></i>
             <span>Leaderboard Bulan Ini</span>
           </h3>
-          <span id="lbGameBadge" class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#efeffb] dark:bg-indigo-950/60 text-[#6558f5]">Snake Neon</span>
+          <span id="lbGameBadge" class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#efeffb] dark:bg-indigo-950/60 text-[#6558f5] dark:text-indigo-300">Snake Neon</span>
         </div>
 
         <div id="leaderboardList" class="space-y-2 text-xs">
@@ -269,7 +269,7 @@ require_once __DIR__ . '/../includes/header.php';
               <div class="text-[10px] text-slate-400 truncate">${String(r.jabatan || 'Petugas Shift')}</div>
             </div>
           </div>
-          <span class="font-mono font-black text-[#6558f5] shrink-0">${parseInt(r.score, 10).toLocaleString('id-ID')}</span>
+          <span class="font-mono font-black text-[#6558f5] dark:text-indigo-300 shrink-0">${parseInt(r.score, 10).toLocaleString('id-ID')}</span>
         </div>
       `;
     }).join('');
