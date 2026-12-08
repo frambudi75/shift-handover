@@ -582,18 +582,17 @@ require_once __DIR__ . '/../includes/header.php';
         <table class="w-full text-left text-xs">
           <thead class="bg-[#f7f7fb] dark:bg-[#151828] text-slate-500 uppercase font-extrabold text-[10px] tracking-wider border-b border-slate-100 dark:border-slate-800">
             <tr>
-              <th class="py-3.5 px-5 whitespace-nowrap">Nama &amp; Username</th>
-              <th class="py-3.5 px-4 whitespace-nowrap">Kontak Notifikasi</th>
-              <th class="py-3.5 px-4 whitespace-nowrap">Jabatan</th>
-              <th class="py-3.5 px-4 whitespace-nowrap">Peran (Role)</th>
-              <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
-              <th class="py-3.5 px-5 text-center whitespace-nowrap min-w-[210px]">Tindakan</th>
+              <th class="py-3.5 px-4 whitespace-nowrap">Pengguna &amp; Jabatan</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">Kontak</th>
+              <th class="py-3.5 px-3 whitespace-nowrap">Peran</th>
+              <th class="py-3.5 px-3 text-center whitespace-nowrap">Status</th>
+              <th class="py-3.5 px-4 text-center whitespace-nowrap">Tindakan</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 font-medium">
             <?php if (empty($allUsers)): ?>
               <tr>
-                <td colspan="6" class="py-12 text-center text-slate-400">
+                <td colspan="5" class="py-12 text-center text-slate-400">
                   <div class="flex flex-col items-center justify-center gap-2">
                     <i class="ph-thin ph-users text-4xl text-slate-300 dark:text-slate-600"></i>
                     <p class="text-xs font-semibold">Tidak ada pengguna yang sesuai dengan filter pencarian.</p>
@@ -604,8 +603,8 @@ require_once __DIR__ . '/../includes/header.php';
             <?php else: ?>
               <?php foreach ($allUsers as $u): ?>
                 <tr class="hover:bg-[#f7f7fb] dark:hover:bg-slate-800/50 transition-colors">
-                  <td class="py-3.5 px-5 whitespace-nowrap">
-                    <div class="flex items-center gap-3">
+                  <td class="py-3 px-4">
+                    <div class="flex items-center gap-2.5 min-w-[170px]">
                       <div class="w-8 h-8 rounded-full overflow-hidden bg-gradient-to-tr from-[#6558f5] to-indigo-400 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-sm ring-1 ring-slate-200 dark:ring-slate-700">
                         <?php $uAvatar = get_user_avatar_url($u['foto'] ?? null); ?>
                         <?php if ($uAvatar): ?>
@@ -614,44 +613,49 @@ require_once __DIR__ . '/../includes/header.php';
                           <?= strtoupper(substr($u['nama_lengkap'], 0, 1)) ?>
                         <?php endif; ?>
                       </div>
-                      <div>
-                        <div class="font-extrabold text-[#181b2c] dark:text-white text-xs leading-tight">
+                      <div class="min-w-0">
+                        <div class="font-extrabold text-[#181b2c] dark:text-white text-xs leading-tight truncate max-w-[180px]" title="<?= sanitize($u['nama_lengkap']) ?>">
                           <?= sanitize($u['nama_lengkap']) ?>
                         </div>
-                        <div class="text-[11px] font-mono text-slate-400">@<?= sanitize($u['username']) ?></div>
+                        <div class="text-[11px] text-slate-400 truncate max-w-[190px]" title="@<?= sanitize($u['username']) ?> • <?= sanitize($u['jabatan'] ?: '-') ?>">
+                          <span class="font-mono">@<?= sanitize($u['username']) ?></span>
+                          <?php if (!empty($u['jabatan'])): ?>
+                            <span>&bull; <?= sanitize($u['jabatan']) ?></span>
+                          <?php endif; ?>
+                        </div>
                       </div>
                     </div>
                   </td>
-                  <td class="py-3.5 px-4 whitespace-nowrap">
-                    <div class="space-y-1 text-[11px]">
+                  <td class="py-3 px-3">
+                    <div class="space-y-0.5 text-[11px] max-w-[195px]">
                       <?php if (!empty($u['email'])): ?>
-                        <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium">
-                          <i class="ph-bold ph-envelope-simple text-[#6558f5]"></i>
-                          <span><?= sanitize($u['email']) ?></span>
+                        <div class="flex items-center gap-1.5 text-slate-600 dark:text-slate-300 font-medium truncate" title="<?= sanitize($u['email']) ?>">
+                          <i class="ph-bold ph-envelope-simple text-[#6558f5] shrink-0"></i>
+                          <span class="truncate"><?= sanitize($u['email']) ?></span>
                         </div>
                       <?php endif; ?>
                       <?php if (!empty($u['no_wa'])): ?>
                         <a href="https://wa.me/<?= preg_replace('/[^0-9]/', '', $u['no_wa']) ?>" target="_blank"
                            class="inline-flex items-center gap-1 text-[#1c7a52] dark:text-emerald-400 hover:underline font-bold">
-                          <i class="ph-bold ph-whatsapp-logo text-xs"></i>
+                          <i class="ph-bold ph-whatsapp-logo text-xs shrink-0"></i>
                           <span><?= sanitize($u['no_wa']) ?></span>
                         </a>
                       <?php endif; ?>
+                      <?php if (empty($u['email']) && empty($u['no_wa'])): ?>
+                        <span class="text-slate-400">—</span>
+                      <?php endif; ?>
                     </div>
                   </td>
-                  <td class="py-3.5 px-4 text-slate-600 dark:text-slate-300 font-semibold whitespace-nowrap">
-                    <?= sanitize($u['jabatan'] ?: '—') ?>
-                  </td>
-                  <td class="py-3.5 px-4 whitespace-nowrap">
+                  <td class="py-3 px-3 whitespace-nowrap">
                     <?= badge_role($u['role']) ?>
                   </td>
-                  <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                  <td class="py-3 px-3 text-center whitespace-nowrap">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold <?= $u['status'] === 'aktif' ? 'bg-[#e6f7f0] text-[#1c7a52] dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400' ?>">
                       <span class="w-1.5 h-1.5 rounded-full <?= $u['status'] === 'aktif' ? 'bg-[#68cfa3]' : 'bg-slate-400' ?>"></span>
                       <?= strtoupper($u['status']) ?>
                     </span>
                   </td>
-                  <td class="py-3.5 px-5 text-center whitespace-nowrap">
+                  <td class="py-3 px-4 text-center whitespace-nowrap">
                     <?php if (!is_superadmin() && $u['role'] === 'superadmin'): ?>
                       <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[10.5px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200/70 dark:border-slate-700/70 select-none" title="Hanya Superadmin yang dapat mengelola akun ini">
                         <i class="ph-fill ph-lock-key text-xs text-rose-400"></i>
