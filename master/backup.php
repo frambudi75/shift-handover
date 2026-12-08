@@ -996,7 +996,19 @@ require_once __DIR__ . '/../includes/header.php';
       <div>
         <h4 class="font-extrabold text-slate-800 dark:text-slate-100 mb-1 flex items-center gap-1.5">
           <i class="ph-bold ph-linux-logo text-amber-500"></i>
-          <span>2. Crontab Auto-Optimise &amp; Rotasi Retensi (03:00 WIB):</span>
+          <span>2. Crontab cPanel / aaPanel / DirectAdmin (Shared Hosting):</span>
+        </h4>
+        <div class="p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-[10.5px] select-all break-all leading-relaxed space-y-1.5">
+          <div># Backup Database harian (02:00) &amp; Auto-Optimise (03:00):</div>
+          <div>0 2 * * * php -q <?= htmlspecialchars(realpath(__DIR__ . '/..') ?: '/path/to/shift-handover') ?>/cron/auto_backup.php --type=db --discord=1 &gt; /dev/null 2&gt;&amp;1</div>
+          <div>0 3 * * * php -q <?= htmlspecialchars(realpath(__DIR__ . '/..') ?: '/path/to/shift-handover') ?>/cron/auto_optimize.php &gt; /dev/null 2&gt;&amp;1</div>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="font-extrabold text-slate-800 dark:text-slate-100 mb-1 flex items-center gap-1.5">
+          <i class="ph-bold ph-terminal text-cyan-500"></i>
+          <span>3. Crontab Auto-Optimise (Docker Host):</span>
         </h4>
         <div class="p-3 rounded-xl bg-slate-900 text-emerald-400 font-mono text-[10.5px] select-all break-all leading-relaxed">
           0 3 * * * docker exec omit_shift_app php /var/www/html/cron/auto_optimize.php &gt; /dev/null 2&gt;&amp;1
@@ -1006,7 +1018,7 @@ require_once __DIR__ . '/../includes/header.php';
       <div>
         <h4 class="font-extrabold text-slate-800 dark:text-slate-100 mb-1 flex items-center gap-1.5">
           <i class="ph-bold ph-globe text-purple-500"></i>
-          <span>3. Webhook / URL Cron (Eksternal UptimeBot / EasyCron / curl):</span>
+          <span>4. Webhook / URL Cron (Eksternal UptimeBot / EasyCron / curl):</span>
         </h4>
         <div class="p-3 rounded-xl bg-slate-900 text-amber-300 font-mono text-[10.5px] select-all break-all leading-relaxed space-y-1.5">
           <div><?= htmlspecialchars(get_full_web_url('cron/auto_backup?token=' . $cronSecretKey . '&type=db&discord=1')) ?></div>

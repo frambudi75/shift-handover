@@ -136,6 +136,13 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
             <span class="sidebar-tooltip">Rekap Logbook</span>
           </a>
 
+          <!-- 4a. Outstanding Tasks Lintas Shift -->
+          <a href="<?= BASE_URL ?>laporan/outstanding" 
+             class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'outstanding' ? 'sidebar-btn-active' : 'text-white/80' ?>">
+            <i class="ph-fill ph-list-checks text-base xl:text-lg"></i>
+            <span class="sidebar-tooltip">Outstanding Tasks Lintas Shift</span>
+          </a>
+
           <!-- 4b. Notulen Meeting & Briefing -->
           <a href="<?= BASE_URL ?>notulen/index" 
              class="sidebar-btn group relative w-9 h-8 xl:w-10 xl:h-9 rounded-[14px] flex items-center justify-center shrink-0 <?= $current_page === 'notulen' ? 'sidebar-btn-active' : 'text-white/80' ?>">
@@ -345,6 +352,11 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
                 <span class="text-xs font-extrabold text-[#181b2c] dark:text-white">Notifikasi &amp; Pengumuman</span>
               </div>
               <div class="flex items-center gap-1.5">
+                <button type="button" id="btnEnablePush" onclick="enableBrowserNotifications()"
+                        title="Aktifkan notifikasi sistem (Desktop/PWA)"
+                        class="px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold transition cursor-pointer">
+                  Notif PWA
+                </button>
                 <?php if (is_superadmin()): ?>
                   <button type="button" onclick="openCreateAnnouncementModal()"
                           class="px-2.5 py-1 rounded-lg bg-[#6558f5] hover:bg-[#5244e8] text-white text-[10px] font-extrabold transition flex items-center gap-1 cursor-pointer shadow-xs">

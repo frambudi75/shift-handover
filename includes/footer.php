@@ -91,6 +91,10 @@
               <i class="ph-fill ph-calendar-check text-lg"></i>
               <span>Rekap Harian Logbook</span>
             </a>
+            <a href="<?= BASE_URL ?>laporan/outstanding" class="flex items-center gap-3 px-4 py-3 rounded-2xl transition <?= $current_page === 'outstanding' ? 'bg-white text-[#6558f5] shadow-md' : 'text-white/85 hover:bg-white/15' ?>">
+              <i class="ph-fill ph-list-checks text-lg"></i>
+              <span>Outstanding Tasks</span>
+            </a>
             <a href="<?= BASE_URL ?>notulen/index" class="flex items-center gap-3 px-4 py-3 rounded-2xl transition <?= $current_page === 'notulen' ? 'bg-white text-[#6558f5] shadow-md' : 'text-white/85 hover:bg-white/15' ?>">
               <i class="ph-fill ph-notepad text-lg"></i>
               <span>Notulen Meeting &amp; Briefing</span>
@@ -713,13 +717,82 @@
     })();
 
     // =========================================================================
-    // 9. PWA Service Worker Registration
+    // 9. PWA Service Worker Registration & Browser Notifications
     // =========================================================================
+    window.__omitSwReg = null;
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register(BASE_APP_URL + 'sw.js').catch(() => {});
+        navigator.serviceWorker.register(BASE_APP_URL + 'sw.js')
+          .then(reg => { window.__omitSwReg = reg; })
+          .catch(() => {});
       });
     }
+
+    function syncPushBtnUI() {
+      const btn = document.getElementById('btnEnablePush');
+      if (!btn || typeof Notification === 'undefined') {
+        if (btn) btn.classList.add('hidden');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        btn.textContent = 'Notif Aktif';
+        btn.className = 'px-2 py-1 rounded-lg bg-emerald-500 text-white text-[10px] font-extrabold transition cursor-default';
+      } else if (Notification.permission === 'denied') {
+        btn.textContent = 'Notif Diblokir';
+        btn.className = 'px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-800 text-slate-400 text-[10px] font-bold cursor-not-allowed';
+      }
+    }
+
+    window.enableBrowserNotifications = async function() {
+      if (typeof Notification === 'undefined') {
+        alert('Browser ini belum mendukung notifikasi sistem.');
+        return;
+      }
+      if (Notification.permission === 'granted') return;
+      const perm = await Notification.requestPermission();
+      syncPushBtnUI();
+      if (perm === 'granted') {
+        showSystemNotification('OMIT Shift Handover', 'Notifikasi PWA aktif! Anda akan diberitahu saat ada laporan atau pengumuman baru.', BASE_APP_URL + 'dashboard');
+      }
+    };
+
+    function showSystemNotification(title, body, url) {
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      const opts = { body: body || '', tag: 'omit-notif-' + (url || 'general'), data: { url: url || (BASE_APP_URL + 'dashboard') } };
+      if (window.__omitSwReg && typeof window.__omitSwReg.showNotification === 'function') {
+        window.__omitSwReg.showNotification(title, opts).catch(() => {});
+      } else {
+        try {
+          const n = new Notification(title, opts);
+          n.onclick = () => { window.focus(); if (url) window.location.href = url; };
+        } catch (e) {}
+      }
+    }
+
+    syncPushBtnUI();
+
+    // Background poll every 60s when tab is open
+    setInterval(async () => {
+      if (document.hidden && (typeof Notification === 'undefined' || Notification.permission !== 'granted')) return;
+      try {
+        const res = await fetch(BASE_APP_URL + 'api/notifications?action=feed');
+        const data = await res.json();
+        if (!data || !data.success) return;
+        updateBellBadge(data.unread_count);
+        const notifs = (data.notifications || []).filter(n => Number(n.is_read) === 0);
+        if (notifs.length > 0 && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          const newest = notifs[0];
+          const lastSeen = parseInt(localStorage.getItem('omit_last_pushed_notif') || '0', 10);
+          const nid = parseInt(newest.id || '0', 10);
+          if (nid > lastSeen) {
+            localStorage.setItem('omit_last_pushed_notif', String(nid));
+            if (lastSeen > 0) {
+              showSystemNotification(newest.title || 'Notifikasi Shift', newest.message || '', newest.url || (BASE_APP_URL + 'dashboard'));
+            }
+          }
+        }
+      } catch (e) {}
+    }, 60000);
   </script>
 
   <!-- Modal Peringatan Idle Auto-Logout -->
