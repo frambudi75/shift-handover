@@ -79,7 +79,7 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
   <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/style.css?v=<?= @filemtime(__DIR__ . '/../assets/css/style.css') ?: '250' ?>" />
 </head>
 
-<body class="p-2 sm:p-4 lg:p-5 flex items-center justify-center min-h-screen md:h-screen md:overflow-hidden relative select-none">
+<body class="p-2 sm:p-3 lg:p-3 flex items-center justify-center min-h-screen md:h-screen md:overflow-hidden relative select-none">
 
   <!-- Decorative Outer Background Lines & Floating Dots (NoteFlow aesthetic framing) -->
   <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
@@ -96,7 +96,7 @@ if (in_array($user['role'] ?? '', ['admin', 'superadmin'])) {
   </div>
 
   <!-- Main application shell -->
-  <div id="app-shell" class="relative z-10 w-full max-w-[1580px] min-h-[92vh] md:h-[calc(100vh-1.5rem)] lg:h-[calc(100vh-2.5rem)] bg-[#f7f7fb] dark:bg-[#131522] rounded-3xl lg:rounded-[34px] shadow-shell border border-white/80 dark:border-slate-800/80 transition-colors duration-300 overflow-hidden flex flex-col">
+  <div id="app-shell" style="max-width: 1860px;" class="relative z-10 w-full min-h-[92vh] md:h-[calc(100vh-1.5rem)] lg:h-[calc(100vh-1.5rem)] bg-[#f7f7fb] dark:bg-[#131522] rounded-3xl lg:rounded-[34px] shadow-shell border border-white/80 dark:border-slate-800/80 transition-colors duration-300 overflow-hidden flex flex-col">
 
     <!-- Curved purple sidebar (Desktop Only) -->
     <aside class="curved-sidebar-wrapper hidden md:flex md:flex-col shrink-0">
