@@ -31,6 +31,18 @@ $stmtToday = $pdo->prepare("SELECT COUNT(*) FROM laporan_serah_terima WHERE tang
 $stmtToday->execute(['today' => $today]);
 $laporanHariIni = $stmtToday->fetchColumn();
 
+$pendingApprovalCount = (int)$pdo->query("SELECT COUNT(*) FROM laporan_serah_terima WHERE status_validasi = 'MENUNGGU VALIDASI'")->fetchColumn();
+$stats7d = $pdo->query("
+    SELECT COUNT(*) AS total_7d,
+           SUM(CASE WHEN status_validasi = 'TERVALIDASI' THEN 1 ELSE 0 END) AS val_7d
+    FROM laporan_serah_terima
+    WHERE status_validasi != 'DRAFT' AND tanggal >= DATE_SUB(CURDATE(), INTERVAL 6 DAY)
+")->fetch() ?: ['total_7d' => 0, 'val_7d' => 0];
+$total7d = (int)($stats7d['total_7d'] ?? 0);
+$val7d   = (int)($stats7d['val_7d'] ?? 0);
+$rate7d  = $total7d > 0 ? (int)round(($val7d / $total7d) * 100) : 100;
+$totalNotulen = 0;
+
 // Drafts belonging to current user (or all for admin)
 $stmtDrafts = $pdo->prepare("SELECT id, nomor_laporan, tanggal, updated_at FROM laporan_serah_terima WHERE status_validasi = 'DRAFT' AND (created_by = :uid OR :is_admin = 1) ORDER BY updated_at DESC LIMIT 3");
 $stmtDrafts->execute(['uid' => $user['id'], 'is_admin' => is_admin() ? 1 : 0]);
@@ -281,9 +293,10 @@ $criticalTasks = $pdo->query($queryCriticalTasks)->fetchAll();
 
     <!-- Card 1: Pantau Shift -->
     <a href="<?= BASE_URL ?>laporan/index"
-       class="widget-card bg-white dark:bg-[#1b1e30] rounded-[24px] p-5 shadow-feature flex flex-col justify-between group border border-transparent hover:border-[#6558f5]/20 cursor-pointer">
-      <div class="h-20 flex items-center justify-center">
-        <svg class="w-20 h-20 float-illustration group-hover:scale-105 transition-transform" viewBox="0 0 110 100" fill="none">
+       class="widget-card bg-white dark:bg-[#1b1e30] rounded-[24px] p-5 shadow-feature flex flex-col justify-between group border border-slate-100 dark:border-slate-800/80 hover:border-[#6558f5]/30 cursor-pointer relative">
+      <span class="self-end px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#efeffb] dark:bg-indigo-950/60 text-[#6558f5] dark:text-indigo-300"><?= (int)$totalLaporan ?> arsip</span>
+      <div class="h-16 flex items-center justify-center">
+        <svg class="w-16 h-16 float-illustration group-hover:scale-105 transition-transform" viewBox="0 0 110 100" fill="none">
           <rect x="24" y="22" width="58" height="62" rx="6" transform="rotate(-6 24 22)" fill="#cbc7fc" opacity="0.55"/>
           <rect x="28" y="18" width="58" height="62" rx="6" fill="white" stroke="#181b2c" stroke-width="2.2"/>
           <path d="M40 32 H74" stroke="#181b2c" stroke-width="2" stroke-linecap="round"/>
@@ -301,9 +314,10 @@ $criticalTasks = $pdo->query($queryCriticalTasks)->fetchAll();
 
     <!-- Card 2: Sinkron Logbook -->
     <a href="<?= BASE_URL ?>rekap/index"
-       class="widget-card bg-white dark:bg-[#1b1e30] rounded-[24px] p-5 shadow-feature flex flex-col justify-between group border border-transparent hover:border-[#6558f5]/20 cursor-pointer">
-      <div class="h-20 flex items-center justify-center">
-        <svg class="w-20 h-20 float-illustration group-hover:scale-105 transition-transform" viewBox="0 0 110 100" fill="none">
+       class="widget-card bg-white dark:bg-[#1b1e30] rounded-[24px] p-5 shadow-feature flex flex-col justify-between group border border-slate-100 dark:border-slate-800/80 hover:border-[#6558f5]/30 cursor-pointer relative">
+      <span class="self-end px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300">Excel .xls</span>
+      <div class="h-16 flex items-center justify-center">
+        <svg class="w-16 h-16 float-illustration group-hover:scale-105 transition-transform" viewBox="0 0 110 100" fill="none">
           <line x1="16" y1="20" x2="94" y2="20" stroke="#cbc7fc" stroke-width="2" stroke-dasharray="3 3"/>
           <rect x="24" y="26" width="30" height="42" rx="4" transform="rotate(-8 24 26)" fill="white" stroke="#181b2c" stroke-width="2"/>
           <rect x="52" y="28" width="30" height="42" rx="4" transform="rotate(6 52 28)" fill="#efeffb" stroke="#6558f5" stroke-width="2"/>
@@ -319,9 +333,10 @@ $criticalTasks = $pdo->query($queryCriticalTasks)->fetchAll();
 
     <!-- Card 3: Validasi Digital -->
     <a href="<?= BASE_URL ?>laporan/index?status=MENUNGGU+VALIDASI"
-       class="widget-card bg-white dark:bg-[#1b1e30] rounded-[24px] p-5 shadow-feature flex flex-col justify-between group border border-transparent hover:border-[#6558f5]/20 cursor-pointer">
-      <div class="h-20 flex items-center justify-center">
-        <svg class="w-20 h-20 float-illustration group-hover:scale-105 transition-transform" viewBox="0 0 110 100" fill="none">
+       class="widget-card bg-white dark:bg-[#1b1e30] rounded-[24px] p-5 shadow-feature flex flex-col justify-between group border border-slate-100 dark:border-slate-800/80 hover:border-[#6558f5]/30 cursor-pointer relative">
+      <span class="self-end px-2 py-0.5 rounded-full text-[10px] font-extrabold <?= $pendingApprovalCount > 0 ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' ?>"><?= $pendingApprovalCount ?> menunggu</span>
+      <div class="h-16 flex items-center justify-center">
+        <svg class="w-16 h-16 float-illustration group-hover:scale-105 transition-transform" viewBox="0 0 110 100" fill="none">
           <rect x="22" y="22" width="66" height="54" rx="8" fill="white" stroke="#181b2c" stroke-width="2.2"/>
           <path d="M34 38 H76" stroke="#cbc7fc" stroke-width="2" stroke-linecap="round"/>
           <path d="M34 48 H62" stroke="#6558f5" stroke-width="2" stroke-linecap="round"/>
@@ -337,9 +352,10 @@ $criticalTasks = $pdo->query($queryCriticalTasks)->fetchAll();
 
     <!-- Card 4: Notulen & Briefing -->
     <a href="<?= BASE_URL ?>notulen/index"
-       class="widget-card bg-white dark:bg-[#1b1e30] rounded-[24px] p-5 shadow-feature flex flex-col justify-between group border border-transparent hover:border-[#6558f5]/20 cursor-pointer">
-      <div class="h-20 flex items-center justify-center">
-        <div class="w-14 h-14 rounded-2xl bg-[#efeffb] dark:bg-indigo-950/60 text-[#6558f5] dark:text-indigo-300 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-sm">
+       class="widget-card bg-white dark:bg-[#1b1e30] rounded-[24px] p-5 shadow-feature flex flex-col justify-between group border border-slate-100 dark:border-slate-800/80 hover:border-[#6558f5]/30 cursor-pointer relative">
+      <span class="self-end px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#efeffb] dark:bg-indigo-950/60 text-[#6558f5] dark:text-indigo-300"><?= count($recentNotulen) ?> terbaru</span>
+      <div class="h-16 flex items-center justify-center">
+        <div class="w-13 h-13 p-3 rounded-2xl bg-[#efeffb] dark:bg-indigo-950/60 text-[#6558f5] dark:text-indigo-300 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform shadow-sm">
           <i class="ph-fill ph-notepad"></i>
         </div>
       </div>
@@ -390,7 +406,7 @@ $criticalTasks = $pdo->query($queryCriticalTasks)->fetchAll();
       </div>
     </div>
     <div class="mt-4 flex items-baseline gap-2">
-      <span class="text-3xl font-black text-[#181b2c] dark:text-white tracking-tight"><?= $totalLaporan ?></span>
+      <span class="text-3xl font-black text-[#181b2c] dark:text-white tracking-tight" data-countup="<?= (int)$totalLaporan ?>"><?= $totalLaporan ?></span>
       <span class="text-xs text-slate-400 font-semibold">laporan tercatat</span>
     </div>
   </div>
@@ -404,7 +420,7 @@ $criticalTasks = $pdo->query($queryCriticalTasks)->fetchAll();
       </div>
     </div>
     <div class="mt-4 flex items-baseline gap-2">
-      <span class="text-3xl font-black text-[#181b2c] dark:text-white tracking-tight"><?= $laporanHariIni ?></span>
+      <span class="text-3xl font-black text-[#181b2c] dark:text-white tracking-tight" data-countup="<?= (int)$laporanHariIni ?>"><?= $laporanHariIni ?></span>
       <span class="inline-flex items-center gap-1.5 text-xs text-[#1c7a52] dark:text-emerald-400 font-extrabold">
         <span class="pulse-radar-wrap w-2 h-2">
           <span class="pulse-radar-ring"></span>
@@ -426,7 +442,7 @@ $criticalTasks = $pdo->query($queryCriticalTasks)->fetchAll();
     </div>
     <div class="mt-4 flex items-baseline justify-between">
       <div class="flex items-baseline gap-2">
-        <span class="text-3xl font-black text-[#181b2c] dark:text-white tracking-tight"><?= $pekerjaanAktif ?></span>
+        <span class="text-3xl font-black text-[#181b2c] dark:text-white tracking-tight" data-countup="<?= (int)$pekerjaanAktif ?>"><?= $pekerjaanAktif ?></span>
         <span class="text-xs text-slate-400 font-semibold">perlu dipantau</span>
       </div>
       <span class="text-[11px] font-extrabold text-blue-600 dark:text-blue-400 opacity-0 group-hover:opacity-100 transition flex items-center gap-1">
@@ -438,17 +454,17 @@ $criticalTasks = $pdo->query($queryCriticalTasks)->fetchAll();
 
   <!-- 4. Prioritas Kritis -->
   <a href="<?= BASE_URL ?>laporan/create" title="Klik untuk segera mengoperkan / menindaklanjuti pekerjaan kritis di shift baru"
-     class="widget-card p-5 rounded-[24px] bg-white dark:bg-[#1b1e30] border border-slate-100 dark:border-slate-800/80 shadow-feature hover:border-rose-400/50 hover:shadow-lg transition group block">
+     class="widget-card p-5 rounded-[24px] bg-white dark:bg-[#1b1e30] border <?= $pekerjaanKritis > 0 ? 'border-rose-300 dark:border-rose-800' : 'border-slate-100 dark:border-slate-800/80' ?> shadow-feature hover:border-rose-400/50 hover:shadow-lg transition group block">
     <div class="flex items-center justify-between">
       <span class="text-[11px] font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider group-hover:text-rose-600 transition">Tinggi / Kritis</span>
-      <div class="w-10 h-10 rounded-2xl bg-[#fce8ec] dark:bg-rose-950/60 text-[#e0536c] dark:text-rose-400 flex items-center justify-center text-lg font-bold shadow-sm group-hover:scale-110 transition animate-pulse">
+      <div class="w-10 h-10 rounded-2xl bg-[#fce8ec] dark:bg-rose-950/60 text-[#e0536c] dark:text-rose-400 flex items-center justify-center text-lg font-bold shadow-sm group-hover:scale-110 transition <?= $pekerjaanKritis > 0 ? 'animate-pulse' : '' ?>">
         <i class="ph-fill ph-warning-circle"></i>
       </div>
     </div>
     <div class="mt-4 flex items-baseline justify-between">
       <div class="flex items-baseline gap-2">
-        <span class="text-3xl font-black text-[#e0536c] dark:text-rose-400 tracking-tight"><?= $pekerjaanKritis ?></span>
-        <span class="text-xs text-[#e0536c] font-extrabold">butuh eskalasi</span>
+        <span class="text-3xl font-black <?= $pekerjaanKritis > 0 ? 'text-[#e0536c] dark:text-rose-400' : 'text-[#181b2c] dark:text-white' ?> tracking-tight" data-countup="<?= (int)$pekerjaanKritis ?>"><?= $pekerjaanKritis ?></span>
+        <span class="text-xs <?= $pekerjaanKritis > 0 ? 'text-[#e0536c] font-extrabold' : 'text-slate-400 font-semibold' ?>"><?= $pekerjaanKritis > 0 ? 'butuh eskalasi' : 'aman terkendali' ?></span>
       </div>
       <span class="text-[11px] font-extrabold text-[#e0536c] opacity-0 group-hover:opacity-100 transition flex items-center gap-1">
         <span>Bawa ke Shift</span>
@@ -564,9 +580,24 @@ $criticalTasks = $pdo->query($queryCriticalTasks)->fetchAll();
 
     <div class="flex-1 space-y-3">
       <?php if (empty($criticalTasks)): ?>
-        <div class="p-8 text-center text-slate-400 my-auto">
-          <i class="ph ph-check-circle text-3xl text-[#68cfa3] mb-2 block"></i>
-          <p class="text-xs">Semua pekerjaan serah terima sudah selesai. Kondisi optimal!</p>
+        <div class="p-6 text-center text-slate-400 flex flex-col items-center justify-center gap-4">
+          <div>
+            <i class="ph ph-check-circle text-3xl text-[#68cfa3] mb-2 block"></i>
+            <p class="text-xs font-medium">Semua pekerjaan serah terima sudah selesai. Kondisi optimal!</p>
+          </div>
+          <div class="w-full p-3.5 rounded-2xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-100 dark:border-slate-800 text-left space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-extrabold text-slate-500 dark:text-slate-400">Ringkasan 7 Hari Terakhir</span>
+              <span class="font-extrabold text-emerald-600 dark:text-emerald-400"><?= $rate7d ?>% Tervalidasi</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div class="h-full rounded-full bg-[#68cfa3]" style="width: <?= $rate7d ?>%;"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10.5px] text-slate-400">
+              <span><strong class="text-slate-700 dark:text-slate-200"><?= $total7d ?></strong> laporan masuk</span>
+              <span><strong class="text-slate-700 dark:text-slate-200"><?= $val7d ?></strong> disahkan</span>
+            </div>
+          </div>
         </div>
       <?php else: ?>
         <?php foreach ($criticalTasks as $t): ?>
@@ -838,6 +869,24 @@ $criticalTasks = $pdo->query($queryCriticalTasks)->fetchAll();
 
     if (sessionStorage.getItem('omit_tv_mode') === '1') {
       applyTvMode(true);
+    }
+
+    // Subtle KPI count-up (respects reduced motion)
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('[data-countup]').forEach(el => {
+        const target = parseInt(el.getAttribute('data-countup'), 10);
+        if (!target || target <= 0) return;
+        const start = performance.now();
+        const dur = 420;
+        function step(now) {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = String(Math.round(target * eased));
+          if (p < 1) requestAnimationFrame(step);
+        }
+        el.textContent = '0';
+        requestAnimationFrame(step);
+      });
     }
   })();
 </script>
