@@ -434,7 +434,7 @@ require_once __DIR__ . '/../includes/header.php';
     const now = audioCtx.currentTime;
     const lp = audioCtx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(850, now);
+    lp.frequency.setValueAtTime(1800, now);
     lp.connect(dest);
 
     freqs.forEach((f, idx) => {
@@ -442,29 +442,29 @@ require_once __DIR__ . '/../includes/header.php';
       const g = audioCtx.createGain();
       osc.type = idx === 0 ? 'sine' : 'triangle';
       osc.frequency.setValueAtTime(f, now);
-      osc.detune.setValueAtTime((idx % 2 === 0 ? 3 : -3), now);
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(0.10 / freqs.length, now + 0.45);
-      g.gain.setValueAtTime(0.08 / freqs.length, now + 2.0);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+      osc.detune.setValueAtTime((idx % 2 === 0 ? 4 : -4), now);
+      const peak = 0.55 / freqs.length;
+      const sustain = 0.35 / freqs.length;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(peak, now + 0.25);
+      g.gain.linearRampToValueAtTime(sustain, now + 1.4);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 3.1);
       osc.connect(g);
       g.connect(lp);
       osc.start(now);
-      osc.stop(now + 3.25);
+      osc.stop(now + 3.15);
     });
   }
-  async function toggleAmbient(type, btn) {
+  function toggleAmbient(type, btn) {
     if (currentAmbType === type) { stopAmbient(); return; }
     stopAmbient();
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtor) return;
     if (!audioCtx) audioCtx = new AudioCtor();
-    if (audioCtx.state === 'suspended') {
-      try { await audioCtx.resume(); } catch (e) {}
-    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
 
     ambGain = audioCtx.createGain();
-    ambGain.gain.value = (parseInt(document.getElementById('ambientVolume').value, 10) / 100) * 0.4;
+    ambGain.gain.value = (parseInt(document.getElementById('ambientVolume').value, 10) / 100) * 0.65;
     ambGain.connect(audioCtx.destination);
 
     btn.className = AMB_ACT_CLS;
@@ -538,7 +538,7 @@ require_once __DIR__ . '/../includes/header.php';
     currentAmbType = type;
   }
   function updateAmbientVolume(val) {
-    if (ambGain) ambGain.gain.value = (parseInt(val, 10) / 100) * 0.4;
+    if (ambGain) ambGain.gain.value = (parseInt(val, 10) / 100) * 0.65;
   }
 
   // ==================== 5. BREAK TIMER ====================
