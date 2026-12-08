@@ -445,23 +445,38 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
   </div>
 
-  <!-- Search & Status Filter Toolbar -->
-  <div class="bg-white dark:bg-[#1b1e30] rounded-[22px] border border-slate-100 dark:border-slate-800/80 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-    <div class="relative flex-1">
+  <!-- Search & Quick Status Filter Pills -->
+  <div class="bg-white dark:bg-[#1b1e30] rounded-[22px] border border-slate-100 dark:border-slate-800/80 shadow-card p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+    <div class="relative flex-1 max-w-xl">
       <i class="ph-bold ph-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm"></i>
       <input type="text" id="asetSearch" oninput="filterAssets()"
              placeholder="Cari nama item, kode, atau nama pemegang..."
-             class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 text-xs" />
+             class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 text-xs focus:ring-2 focus:ring-[#6558f5]/40 focus:outline-none" />
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <select id="asetStatusFilter" onchange="filterAssets()"
-              class="px-3 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 text-xs font-bold cursor-pointer">
-        <option value="all">Semua Status</option>
-        <option value="Tersedia">Tersedia</option>
-        <option value="Dipinjam">Dipinjam</option>
-      </select>
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <input type="hidden" id="asetStatusFilter" value="all" />
+      <button type="button" onclick="setAsetStatus('all', this)" class="aset-status-pill px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#6558f5] text-white shadow-sm transition cursor-pointer">
+        Semua
+      </button>
+      <button type="button" onclick="setAsetStatus('Tersedia', this)" class="aset-status-pill px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#f7f7fb] dark:bg-[#151828] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-emerald-400 transition cursor-pointer">
+        Tersedia
+      </button>
+      <button type="button" onclick="setAsetStatus('Dipinjam', this)" class="aset-status-pill px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#f7f7fb] dark:bg-[#151828] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:border-amber-400 transition cursor-pointer">
+        Dipinjam
+      </button>
     </div>
   </div>
+  <script>
+    function setAsetStatus(val, btn) {
+      document.getElementById('asetStatusFilter').value = val;
+      document.querySelectorAll('.aset-status-pill').forEach(b => {
+        b.className = 'aset-status-pill px-3.5 py-1.5 rounded-xl text-xs font-extrabold bg-[#f7f7fb] dark:bg-[#151828] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 transition cursor-pointer';
+      });
+      const activeCls = val === 'Tersedia' ? 'bg-emerald-500 text-white shadow-sm' : (val === 'Dipinjam' ? 'bg-amber-500 text-white shadow-sm' : 'bg-[#6558f5] text-white shadow-sm');
+      btn.className = 'aset-status-pill px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer ' + activeCls;
+      if (typeof filterAssets === 'function') filterAssets();
+    }
+  </script>
 
   <!-- Asset Cards Grid -->
   <?php if (empty($assets)): ?>
@@ -583,38 +598,42 @@ require_once __DIR__ . '/../includes/header.php';
     </div>
 
     <!-- Filter Form -->
-    <form method="GET" action="<?= BASE_URL ?>aset/index#riwayat-aset" class="flex flex-col lg:flex-row lg:items-center gap-2 text-xs">
-      <div class="flex-1 min-w-0 relative">
+    <form method="GET" action="<?= BASE_URL ?>aset/index#riwayat-aset" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 text-xs items-center">
+      <div class="sm:col-span-2 lg:col-span-4 relative">
         <i class="ph-bold ph-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
         <input type="text" name="log_q" value="<?= sanitize($logQ) ?>" placeholder="Cari item, peminjam, catatan..."
-               class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700" />
+               class="w-full pl-9 pr-3 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 focus:ring-2 focus:ring-[#6558f5]/40 focus:outline-none" />
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 lg:flex items-center gap-2 shrink-0">
-        <select name="folder" class="px-3 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 font-bold cursor-pointer">
+      <div class="lg:col-span-2">
+        <select name="folder" class="w-full px-3 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 font-bold cursor-pointer">
           <option value="0" <?= $folderId === 0 ? 'selected' : '' ?>>Semua Folder</option>
           <?php foreach ($folders as $f): ?>
             <option value="<?= (int)$f['id'] ?>" <?= $folderId === (int)$f['id'] ? 'selected' : '' ?>><?= sanitize($f['nama_folder']) ?></option>
           <?php endforeach; ?>
         </select>
-        <select name="log_aksi" class="px-3 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 font-bold cursor-pointer">
+      </div>
+      <div class="lg:col-span-2">
+        <select name="log_aksi" class="w-full px-3 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 font-bold cursor-pointer">
           <option value="all" <?= $logAksi === 'all' ? 'selected' : '' ?>>Semua Aksi</option>
           <option value="PINJAM" <?= $logAksi === 'PINJAM' ? 'selected' : '' ?>>PINJAM</option>
           <option value="KEMBALI" <?= $logAksi === 'KEMBALI' ? 'selected' : '' ?>>KEMBALI</option>
         </select>
-        <select name="log_sumber" class="px-3 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 font-bold cursor-pointer">
+      </div>
+      <div class="lg:col-span-2">
+        <select name="log_sumber" class="w-full px-3 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 font-bold cursor-pointer">
           <option value="all" <?= $logSumber === 'all' ? 'selected' : '' ?>>Semua Sumber</option>
           <option value="tamu" <?= $logSumber === 'tamu' ? 'selected' : '' ?>>QR Tamu</option>
           <option value="petugas" <?= $logSumber === 'petugas' ? 'selected' : '' ?>>Petugas</option>
         </select>
-        <input type="date" name="log_date" value="<?= sanitize($logDate) ?>"
-               class="px-3 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700" />
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="submit" class="flex-1 lg:flex-none px-4 py-2 rounded-xl bg-[#6558f5] hover:bg-[#5244e8] text-white font-extrabold cursor-pointer transition">
+      <div class="sm:col-span-2 lg:col-span-2 flex items-center gap-1.5">
+        <input type="date" name="log_date" value="<?= sanitize($logDate) ?>"
+               class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#6558f5] hover:bg-[#5244e8] text-white font-extrabold cursor-pointer transition shrink-0">
           Filter
         </button>
         <?php if ($hasLogFilter): ?>
-          <a href="<?= BASE_URL ?>aset/index<?= $folderId > 0 ? '?folder=' . $folderId : '' ?>#riwayat-aset" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-200 transition" title="Reset Filter">
+          <a href="<?= BASE_URL ?>aset/index<?= $folderId > 0 ? '?folder=' . $folderId : '' ?>#riwayat-aset" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-200 transition shrink-0" title="Reset Filter">
             <i class="ph-bold ph-arrow-counter-clockwise"></i>
           </a>
         <?php endif; ?>
