@@ -530,11 +530,15 @@ function send_backup_to_email(string $filePath, string $backupType, string $toEm
     $filename = basename($filePath);
     $filesize = filesize($filePath);
     $formattedSize = format_bytes($filesize);
-    $typeLabel = ($backupType === 'database' || str_contains($filename, 'backup_db')) ? 'Database MySQL (.sql)' : 'Full Sistem & Database (.zip)';
+    $isDbBackup = ($backupType === 'database' || str_contains($filename, 'backup_db'));
+    $typeLabel = $isDbBackup ? 'Database MySQL (.sql / .zip)' : 'Full Sistem & Database (.zip)';
 
     $subject = "[BACKUP SISTEM] {$appName} - {$filename}";
 
     $maxEmailAttach = 20 * 1024 * 1024; // 20 MB standard email attachment ceiling
+    $downloadUrl = function_exists('get_full_web_url')
+        ? get_full_web_url('master/backup?action=download&file=' . urlencode($filename))
+        : '';
 
     $htmlBody = "
     <div style='font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;max-width:600px;margin:0 auto;padding:24px;background:#f7f7fb;color:#181b2c;'>
@@ -556,9 +560,14 @@ function send_backup_to_email(string $filePath, string $backupType, string $toEm
     ";
 
     $attachFile = null;
-    if ($filesize <= $maxEmailAttach) {
+    if (!$isDbBackup) {
+        $htmlBody .= "<p style='color:#4338ca;background:#eef2ff;padding:12px 14px;border-radius:12px;font-weight:bold;margin:16px 0;font-size:12px;'>ℹ️ Arsip Full System (.zip berisi file aplikasi) disimpan aman di server agar tidak ditolak oleh filter keamanan/antivirus email.</p>";
+        if ($downloadUrl !== '') {
+            $htmlBody .= "<div style='text-align:center;margin:18px 0;'><a href='" . sanitize($downloadUrl) . "' style='display:inline-block;background:#6558f5;color:#ffffff;text-decoration:none;padding:11px 22px;border-radius:12px;font-weight:bold;font-size:13px;'>Unduh Arsip Backup (Superadmin)</a></div>";
+        }
+    } elseif ($filesize <= $maxEmailAttach) {
         $attachFile = $filePath;
-        $htmlBody .= "<p style='color:#1c7a52;background:#e6f7f0;padding:12px 14px;border-radius:12px;font-weight:bold;margin:16px 0;font-size:12px;'>✓ Berkas cadangan terlampir langsung pada email ini.</p>";
+        $htmlBody .= "<p style='color:#1c7a52;background:#e6f7f0;padding:12px 14px;border-radius:12px;font-weight:bold;margin:16px 0;font-size:12px;'>✓ Berkas cadangan database terlampir langsung pada email ini.</p>";
     } else {
         $htmlBody .= "<p style='color:#b45309;background:#fef3c7;padding:12px 14px;border-radius:12px;font-weight:bold;margin:16px 0;font-size:12px;'>⚠️ Berkas berukuran {$formattedSize} (melebihi limit lampiran email 20 MB). Berkas tersimpan di server dan dapat diunduh melalui panel Manajemen Backup OMIT.</p>";
     }
