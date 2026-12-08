@@ -307,31 +307,104 @@ require_once __DIR__ . '/../includes/header.php';
   const sCanvas = document.getElementById('snakeCanvas');
   const sCtx = sCanvas.getContext('2d');
   const GRID = 18, CELL = 20;
-  let snake = [], sDir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, sFood = { x: 10, y: 10 }, sScore = 0, sTimer = null;
+  let snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }, { x: 5, y: 9 }];
+  let sDir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, sFood = { x: 13, y: 9 }, sScore = 0, sTimer = null;
 
-  function drawSnakeFrame() {
-    sCtx.fillStyle = '#131522';
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawSnakeFrame(showOverlayText = '') {
+    // Background + subtle grid
+    sCtx.fillStyle = '#0f1221';
     sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
-    // Food
+    sCtx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+    sCtx.lineWidth = 1;
+    for (let i = 1; i < GRID; i++) {
+      sCtx.beginPath();
+      sCtx.moveTo(i * CELL, 0);
+      sCtx.lineTo(i * CELL, sCanvas.height);
+      sCtx.stroke();
+      sCtx.beginPath();
+      sCtx.moveTo(0, i * CELL);
+      sCtx.lineTo(sCanvas.width, i * CELL);
+      sCtx.stroke();
+    }
+
+    // Neon Food
+    sCtx.save();
+    sCtx.shadowColor = '#68cfa3';
+    sCtx.shadowBlur = 14;
     sCtx.fillStyle = '#68cfa3';
     sCtx.beginPath();
-    sCtx.arc(sFood.x * CELL + CELL / 2, sFood.y * CELL + CELL / 2, CELL / 2.4, 0, Math.PI * 2);
+    sCtx.arc(sFood.x * CELL + CELL / 2, sFood.y * CELL + CELL / 2, CELL / 2.6, 0, Math.PI * 2);
     sCtx.fill();
-    // Snake
+    sCtx.restore();
+
+    // Neon Snake Body
     snake.forEach((seg, i) => {
-      sCtx.fillStyle = i === 0 ? '#a5a1d4' : '#6558f5';
-      sCtx.fillRect(seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4);
+      sCtx.save();
+      if (i === 0) {
+        sCtx.shadowColor = '#a5a1d4';
+        sCtx.shadowBlur = 10;
+        sCtx.fillStyle = '#a5a1d4';
+      } else {
+        const alpha = Math.max(0.45, 1 - (i / (snake.length + 6)));
+        sCtx.fillStyle = `rgba(101, 88, 245, ${alpha})`;
+      }
+      drawRoundedRect(sCtx, seg.x * CELL + 2, seg.y * CELL + 2, CELL - 4, CELL - 4, i === 0 ? 6 : 5);
+      sCtx.restore();
+
+      // Eyes on head
+      if (i === 0) {
+        sCtx.fillStyle = '#0f1221';
+        const cx = seg.x * CELL + CELL / 2;
+        const cy = seg.y * CELL + CELL / 2;
+        const ex1 = cx + (sDir.x * 3) + (sDir.y !== 0 ? -3.5 : 0);
+        const ey1 = cy + (sDir.y * 3) + (sDir.x !== 0 ? -3.5 : 0);
+        const ex2 = cx + (sDir.x * 3) + (sDir.y !== 0 ? 3.5 : 0);
+        const ey2 = cy + (sDir.y * 3) + (sDir.x !== 0 ? 3.5 : 0);
+        sCtx.beginPath(); sCtx.arc(ex1, ey1, 2, 0, Math.PI * 2); sCtx.fill();
+        sCtx.beginPath(); sCtx.arc(ex2, ey2, 2, 0, Math.PI * 2); sCtx.fill();
+      }
     });
+
+    if (showOverlayText) {
+      sCtx.fillStyle = 'rgba(15, 18, 33, 0.72)';
+      sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
+      sCtx.fillStyle = '#ffffff';
+      sCtx.font = '800 17px Plus Jakarta Sans, sans-serif';
+      sCtx.textAlign = 'center';
+      sCtx.fillText(showOverlayText, sCanvas.width / 2, sCanvas.height / 2 - 6);
+      sCtx.fillStyle = '#a5a1d4';
+      sCtx.font = '600 12px Plus Jakarta Sans, sans-serif';
+      sCtx.fillText('Tekan Mulai atau tombol Spasi', sCanvas.width / 2, sCanvas.height / 2 + 18);
+    }
+  }
+
+  function spawnSnakeFood() {
+    let pt;
+    do {
+      pt = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
+    } while (snake.some(s => s.x === pt.x && s.y === pt.y));
+    sFood = pt;
   }
 
   function startSnake() {
     if (sTimer) clearInterval(sTimer);
-    snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
+    snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }, { x: 5, y: 9 }];
     sDir = { x: 1, y: 0 };
     nextDir = { x: 1, y: 0 };
     sScore = 0;
     document.getElementById('currentScoreDisplay').textContent = '0';
-    sFood = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
+    spawnSnakeFood();
     drawSnakeFrame();
     sTimer = setInterval(() => {
       sDir = nextDir;
@@ -340,24 +413,19 @@ require_once __DIR__ . '/../includes/header.php';
         clearInterval(sTimer);
         sTimer = null;
         if (sScore > 0) submitArcadeScore('snake', sScore);
-        sCtx.fillStyle = 'rgba(19,21,34,0.75)';
-        sCtx.fillRect(0, 0, sCanvas.width, sCanvas.height);
-        sCtx.fillStyle = '#fff';
-        sCtx.font = 'bold 18px sans-serif';
-        sCtx.textAlign = 'center';
-        sCtx.fillText('Game Over! Skor: ' + sScore, sCanvas.width / 2, sCanvas.height / 2);
+        drawSnakeFrame('Game Over! Skor: ' + sScore);
         return;
       }
       snake.unshift(head);
       if (head.x === sFood.x && head.y === sFood.y) {
         sScore += 10;
         document.getElementById('currentScoreDisplay').textContent = String(sScore);
-        sFood = { x: Math.floor(Math.random() * GRID), y: Math.floor(Math.random() * GRID) };
+        spawnSnakeFood();
       } else {
         snake.pop();
       }
       drawSnakeFrame();
-    }, 125);
+    }, 120);
   }
 
   function setSnakeDir(dx, dy) {
@@ -408,6 +476,7 @@ require_once __DIR__ . '/../includes/header.php';
       if (tag !== 'INPUT' && tag !== 'TEXTAREA') e.preventDefault();
     }
     if (activeGame === 'snake') {
+      if (e.key === ' ' && !sTimer) { e.preventDefault(); startSnake(); return; }
       if (e.key === 'ArrowUp' || e.key === 'w') setSnakeDir(0, -1);
       else if (e.key === 'ArrowDown' || e.key === 's') setSnakeDir(0, 1);
       else if (e.key === 'ArrowLeft' || e.key === 'a') setSnakeDir(-1, 0);
@@ -576,7 +645,7 @@ require_once __DIR__ . '/../includes/header.php';
   }
 
   // Initial render
-  drawSnakeFrame();
+  drawSnakeFrame('Snake Neon Siap!');
   renderLeaderboard('snake', INITIAL_LEADERBOARDS.snake || []);
 </script>
 
