@@ -625,9 +625,9 @@ require_once __DIR__ . '/../includes/header.php';
                     <input type="text" name="no_tiket[]" value="<?= sanitize($ct['no_tiket']) ?>" placeholder="TK-01" 
                            class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
                   </td>
-                  <td class="py-3 px-3">
-                    <input type="text" name="pekerjaan_masalah[]" value="<?= sanitize($ct['pekerjaan_masalah']) ?>" placeholder="Uraian pekerjaan/masalah..." required
-                           class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold" />
+                  <td class="py-3 px-3 align-top">
+                    <textarea name="pekerjaan_masalah[]" rows="1" oninput="autoResizeTextarea(this)" placeholder="Uraian pekerjaan/masalah..." required
+                              class="auto-grow w-full min-w-[240px] px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-semibold resize-none overflow-hidden leading-relaxed"><?= sanitize($ct['pekerjaan_masalah']) ?></textarea>
                   </td>
                   <td class="py-3 px-3">
                     <select name="prioritas[]" onchange="recalculateCounters()"
@@ -673,11 +673,9 @@ require_once __DIR__ . '/../includes/header.php';
                   <input type="text" name="no_tiket[]" placeholder="Otomatis" 
                          class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
                 </td>
-                <td class="py-3 px-3">
-                  <input type="text" name="pekerjaan_masalah[]" 
-                         value="Pengecekkan dan Monitoring Peralatan IT (FIDS, Display Check-In, Display Bagasi, Smart Survey, Ikios)"
-                         placeholder="Uraian pekerjaan/masalah..." required
-                         class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+                <td class="py-3 px-3 align-top">
+                  <textarea name="pekerjaan_masalah[]" rows="1" oninput="autoResizeTextarea(this)" placeholder="Uraian pekerjaan/masalah..." required
+                            class="auto-grow w-full min-w-[240px] px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs resize-none overflow-hidden leading-relaxed">Pengecekkan dan Monitoring Peralatan IT (FIDS, Display Check-In, Display Bagasi, Smart Survey, Ikios)</textarea>
                 </td>
                 <td class="py-3 px-3">
                   <select name="prioritas[]" onchange="recalculateCounters()"
@@ -993,9 +991,9 @@ require_once __DIR__ . '/../includes/header.php';
         <input type="text" name="no_tiket[]" placeholder="Otomatis" 
                class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
       </td>
-      <td class="py-3 px-3">
-        <input type="text" name="pekerjaan_masalah[]" placeholder="Uraian pekerjaan/masalah..." required
-               class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+      <td class="py-3 px-3 align-top">
+        <textarea name="pekerjaan_masalah[]" rows="1" oninput="autoResizeTextarea(this)" placeholder="Uraian pekerjaan/masalah..." required
+                  class="auto-grow w-full min-w-[240px] px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs resize-none overflow-hidden leading-relaxed"></textarea>
       </td>
       <td class="py-3 px-3">
         <select name="prioritas[]" onchange="recalculateCounters()"
@@ -1036,6 +1034,7 @@ require_once __DIR__ . '/../includes/header.php';
     tbody.appendChild(tr);
     renumberTaskRows();
     recalculateCounters();
+    initAutoResizeTextareas();
   }
 
   function removeTaskRow(btn) {
@@ -1065,11 +1064,9 @@ require_once __DIR__ . '/../includes/header.php';
             <input type="text" name="no_tiket[]" placeholder="Otomatis" 
                    class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
           </td>
-          <td class="py-3 px-3">
-            <input type="text" name="pekerjaan_masalah[]" 
-                   value="Pengecekkan dan Monitoring Peralatan IT (FIDS, Display Check-In, Display Bagasi, Smart Survey, Ikios)"
-                   placeholder="Uraian pekerjaan/masalah..." required
-                   class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs" />
+          <td class="py-3 px-3 align-top">
+            <textarea name="pekerjaan_masalah[]" rows="1" oninput="autoResizeTextarea(this)" placeholder="Uraian pekerjaan/masalah..." required
+                      class="auto-grow w-full min-w-[240px] px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs resize-none overflow-hidden leading-relaxed">Pengecekkan dan Monitoring Peralatan IT (FIDS, Display Check-In, Display Bagasi, Smart Survey, Ikios)</textarea>
           </td>
           <td class="py-3 px-3">
             <select name="prioritas[]" onchange="recalculateCounters()"
@@ -1111,8 +1108,20 @@ require_once __DIR__ . '/../includes/header.php';
       const banner = document.getElementById('carryOverBanner');
       if (banner) banner.remove();
       recalculateCounters();
+      initAutoResizeTextareas();
     }
   }
+
+  function autoResizeTextarea(el) {
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+  function initAutoResizeTextareas() {
+    document.querySelectorAll('textarea.auto-grow').forEach(autoResizeTextarea);
+  }
+  initAutoResizeTextareas();
+  window.addEventListener('resize', initAutoResizeTextareas);
 
   // 2. Real-time Counter Calculation
   function recalculateCounters() {
