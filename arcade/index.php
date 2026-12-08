@@ -183,7 +183,10 @@ require_once __DIR__ . '/../includes/header.php';
           <span id="ambientStatusBadge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500">OFF</span>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="toggleAmbient('lofi', this)" class="amb-btn px-2.5 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-[#6558f5] transition cursor-pointer">
+            🎵 Lo-Fi Chill
+          </button>
           <button type="button" onclick="toggleAmbient('rain', this)" class="amb-btn px-2.5 py-2 rounded-xl bg-[#f7f7fb] dark:bg-[#151828] border border-slate-200/80 dark:border-slate-700 text-[11px] font-extrabold text-slate-600 dark:text-slate-300 hover:border-[#6558f5] transition cursor-pointer">
             🌧️ Hujan
           </button>
@@ -413,12 +416,38 @@ require_once __DIR__ . '/../includes/header.php';
   });
 
   // ==================== 4. AMBIENT SOUND (WEB AUDIO API) ====================
-  let audioCtx = null, ambGain = null, ambSource = null, currentAmbType = null;
+  let audioCtx = null, ambGain = null, ambSource = null, lofiTimer = null, currentAmbType = null;
   function stopAmbient() {
     if (ambSource) { try { ambSource.stop(); } catch (e) {} ambSource = null; }
+    if (lofiTimer) { clearInterval(lofiTimer); lofiTimer = null; }
     currentAmbType = null;
     document.getElementById('ambientStatusBadge').textContent = 'OFF';
     document.querySelectorAll('.amb-btn').forEach(b => b.classList.remove('bg-[#6558f5]', 'text-white'));
+  }
+  function playLofiChord(freqs, dest) {
+    if (!audioCtx || currentAmbType !== 'lofi') return;
+    const now = audioCtx.currentTime;
+    const lp = audioCtx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(750, now);
+    lp.connect(dest);
+
+    freqs.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = idx === 0 ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(f, now);
+      // Slight lo-fi detune warmth
+      osc.detune.setValueAtTime((idx % 2 === 0 ? 4 : -4), now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.11 / freqs.length, now + 0.35);
+      g.gain.exponentialRampToValueAtTime(0.06 / freqs.length, now + 1.8);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 2.75);
+      osc.connect(g);
+      g.connect(lp);
+      osc.start(now + idx * 0.04);
+      osc.stop(now + 2.8);
+    });
   }
   function toggleAmbient(type, btn) {
     if (currentAmbType === type) { stopAmbient(); return; }
@@ -427,6 +456,49 @@ require_once __DIR__ . '/../includes/header.php';
     if (!AudioCtor) return;
     if (!audioCtx) audioCtx = new AudioCtor();
     if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    ambGain = audioCtx.createGain();
+    ambGain.gain.value = (parseInt(document.getElementById('ambientVolume').value, 10) / 100) * 0.4;
+    ambGain.connect(audioCtx.destination);
+
+    if (type === 'lofi') {
+      // Subtle warm vinyl crackle bed
+      const bufSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const out = buffer.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        out[i] = Math.random() < 0.002 ? (Math.random() * 0.35 - 0.175) : (Math.random() * 0.012 - 0.006);
+      }
+      const vinyl = audioCtx.createBufferSource();
+      vinyl.buffer = buffer;
+      vinyl.loop = true;
+      const lpV = audioCtx.createBiquadFilter();
+      lpV.type = 'lowpass';
+      lpV.frequency.value = 1400;
+      vinyl.connect(lpV);
+      lpV.connect(ambGain);
+      vinyl.start();
+      ambSource = vinyl;
+      currentAmbType = 'lofi';
+
+      // Chill lo-fi progression: Fmaj7 -> Em7 -> Dm7 -> Cmaj7
+      const chords = [
+        [174.61, 220.00, 261.63, 329.63],
+        [164.81, 196.00, 246.94, 293.66],
+        [146.83, 174.61, 220.00, 261.63],
+        [130.81, 164.81, 196.00, 246.94]
+      ];
+      let step = 0;
+      playLofiChord(chords[0], ambGain);
+      lofiTimer = setInterval(() => {
+        step = (step + 1) % chords.length;
+        playLofiChord(chords[step], ambGain);
+      }, 2800);
+
+      btn.classList.add('bg-[#6558f5]', 'text-white');
+      document.getElementById('ambientStatusBadge').textContent = 'PLAYING';
+      return;
+    }
 
     const bufSize = audioCtx.sampleRate * 2;
     const buffer = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
@@ -453,12 +525,8 @@ require_once __DIR__ . '/../includes/header.php';
     filter.type = 'lowpass';
     filter.frequency.value = type === 'rain' ? 1200 : (type === 'brown' ? 420 : 2800);
 
-    ambGain = audioCtx.createGain();
-    ambGain.gain.value = (parseInt(document.getElementById('ambientVolume').value, 10) / 100) * 0.4;
-
     src.connect(filter);
     filter.connect(ambGain);
-    ambGain.connect(audioCtx.destination);
     src.start();
     ambSource = src;
     currentAmbType = type;
