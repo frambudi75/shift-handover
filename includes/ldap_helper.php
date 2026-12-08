@@ -137,7 +137,7 @@ function ldap_upsert_local_user(PDO $pdo, string $username, string $fullName, st
         return ['action' => 'updated', 'user' => $stmt->fetch()];
     }
 
-    $randomHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_BCRYPT);
+    $randomHash = password_hash(bin2hex(random_bytes(16)), PASSWORD_BCRYPT, ['cost' => 10]);
     $pdo->prepare("
         INSERT INTO users (nama_lengkap, username, password, role, jabatan, email, status)
         VALUES (:nama, :uname, :pass, :role, :jabatan, :email, 'aktif')

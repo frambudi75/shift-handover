@@ -47,7 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($check->fetchColumn() > 0) {
                     flash_set('error', "Username '{$username}' sudah digunakan!");
                 } else {
-                    $hash = password_hash($password, PASSWORD_BCRYPT);
+                    $hash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 10]);
                     $stmt = $pdo->prepare("INSERT INTO users (nama_lengkap, username, email, no_wa, password, role, jabatan) VALUES (:nama, :u, :email, :no_wa, :p, :r, :j)");
                     $stmt->execute([
                         'nama'   => $nama,
@@ -157,7 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $stmt = $pdo->prepare("UPDATE users SET password = :p WHERE id = :id");
                 $stmt->execute([
-                    'p'  => password_hash($newPass, PASSWORD_BCRYPT),
+                    'p'  => password_hash($newPass, PASSWORD_BCRYPT, ['cost' => 10]),
                     'id' => $id
                 ]);
                 require_once __DIR__ . '/../includes/audit_helper.php';
@@ -274,7 +274,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $skipped++;
                         }
                     } else {
-                        $passHash = password_hash(!empty($password) ? $password : '123456', PASSWORD_BCRYPT);
+                        $passHash = password_hash(!empty($password) ? $password : '123456', PASSWORD_BCRYPT, ['cost' => 10]);
                         $stmtInsert->execute([
                             'nama'   => $nama,
                             'u'      => $username,

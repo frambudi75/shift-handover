@@ -49,6 +49,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $candidate = $stmt->fetch();
             if ($candidate && password_verify($password, $candidate['password'])) {
                 $user = $candidate;
+                if (password_needs_rehash($candidate['password'], PASSWORD_BCRYPT, ['cost' => 10])) {
+                    $newHash = password_hash($password, PASSWORD_BCRYPT, ['cost' => 10]);
+                    $pdo->prepare("UPDATE users SET password = :p WHERE id = :id")
+                        ->execute(['p' => $newHash, 'id' => (int)$candidate['id']]);
+                }
             }
         }
 

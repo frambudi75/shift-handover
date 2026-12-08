@@ -165,7 +165,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($newPass !== $confirmPass) {
             flash_set('error', 'Konfirmasi kata sandi baru tidak cocok.');
         } else {
-            $newHash = password_hash($newPass, PASSWORD_BCRYPT);
+            $newHash = password_hash($newPass, PASSWORD_BCRYPT, ['cost' => 10]);
             $stmt = $pdo->prepare("UPDATE users SET password = :p WHERE id = :id");
             $stmt->execute(['p' => $newHash, 'id' => $userId]);
 
