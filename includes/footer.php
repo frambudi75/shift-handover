@@ -841,17 +841,6 @@
 
   <script>
     (function() {
-      // 0. Expandable Desktop Sidebar Toggle
-      window.toggleSidebarExpand = function() {
-        const shell = document.getElementById('app-shell');
-        if (!shell) return;
-        const expanded = shell.classList.toggle('sidebar-expanded');
-        document.body.classList.toggle('sidebar-expanded', expanded);
-        localStorage.setItem('sidebarExpanded', expanded ? '1' : '0');
-        const tt = document.getElementById('pc-sidebar-tooltip');
-        if (tt && expanded) tt.classList.remove('is-visible');
-      };
-
       // 1. Back-to-Top on <main> scroll
       const mainEl = document.querySelector('main');
       const topBtn = document.getElementById('btnBackToTop');
