@@ -485,14 +485,30 @@ require_once __DIR__ . '/../includes/header.php';
           </div>
         </div>
 
-        <div>
+        <div class="relative" id="receiverComboWrap">
           <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-2">Petugas Menerima (Shift Baru) <span class="text-rose-500">*</span></label>
+          <div class="relative">
+            <i class="ph-bold ph-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-sm pointer-events-none"></i>
+            <input type="text" id="receiverSearchInput" autocomplete="off"
+                   placeholder="Ketik nama atau inisial (mis. MFT, AD, Farrel)..."
+                   onfocus="openReceiverDropdown()"
+                   oninput="filterReceiverOptions(this.value)"
+                   class="w-full pl-9 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold focus:ring-2 focus:ring-[#6558f5] focus:outline-none" />
+            <button type="button" id="receiverClearBtn" onclick="clearReceiverSelection()" title="Hapus Pilihan"
+                    class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 hover:bg-rose-500 hover:text-white flex items-center justify-center text-[10px] cursor-pointer">
+              <i class="ph-bold ph-x"></i>
+            </button>
+          </div>
+          <div id="receiverDropdownList"
+               class="hidden absolute left-0 right-0 mt-1.5 max-h-60 overflow-y-auto rounded-2xl bg-white dark:bg-[#1b1e30] border border-slate-200 dark:border-slate-700 shadow-2xl z-40 p-1.5 space-y-0.5">
+          </div>
           <select name="petugas_menerima_id" id="petugas_menerima_id" required onchange="updateReceiverName()"
-                  class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-semibold focus:ring-2 focus:ring-[#6558f5] focus:outline-none">
+                  tabindex="-1" aria-hidden="true"
+                  class="sr-only">
             <option value="">-- Pilih Petugas Penerima --</option>
             <?php foreach ($masterUsers as $u): ?>
               <?php if ($u['id'] != $user['id']): ?>
-                <option value="<?= $u['id'] ?>" data-name="<?= sanitize($u['nama_lengkap']) ?>" <?= $u['id'] == $valPenerimaId ? 'selected' : '' ?>>
+                <option value="<?= $u['id'] ?>" data-name="<?= sanitize($u['nama_lengkap']) ?>" data-role="<?= sanitize($u['jabatan'] ?? $u['role']) ?>" <?= $u['id'] == $valPenerimaId ? 'selected' : '' ?>>
                   <?= sanitize($u['nama_lengkap']) ?> (<?= sanitize($u['jabatan'] ?? $u['role']) ?>)
                 </option>
               <?php endif; ?>
@@ -1130,17 +1146,130 @@ require_once __DIR__ . '/../includes/header.php';
     }
   }
 
-  // 4. Update Receiver Name
+  // 4. Update Receiver Name & Searchable Combobox (Name + Initials)
   function updateReceiverName() {
     const sel = document.getElementById('petugas_menerima_id');
     const nameSpan = document.getElementById('signerMenerimaName');
+    const inp = document.getElementById('receiverSearchInput');
+    const clr = document.getElementById('receiverClearBtn');
     if (sel && sel.value) {
       const opt = sel.options[sel.selectedIndex];
-      nameSpan.innerText = opt.getAttribute('data-name') || opt.text.split('(')[0].trim();
+      const fullName = opt.getAttribute('data-name') || opt.text.split('(')[0].trim();
+      nameSpan.innerText = fullName;
+      if (inp && document.activeElement !== inp) {
+        inp.value = opt.text.trim();
+      }
+      if (clr) clr.classList.remove('hidden');
     } else {
       nameSpan.innerText = 'Menunggu Dipilih';
+      if (clr) clr.classList.add('hidden');
     }
   }
+
+  function getReceiverItems() {
+    const sel = document.getElementById('petugas_menerima_id');
+    if (!sel) return [];
+    const items = [];
+    for (let i = 0; i < sel.options.length; i++) {
+      const o = sel.options[i];
+      if (!o.value) continue;
+      const name = o.getAttribute('data-name') || o.text.split('(')[0].trim();
+      const role = o.getAttribute('data-role') || '';
+      const initials = name.trim().split(/\s+/).map(w => (w[0] || '')).join('').toLowerCase();
+      items.push({ value: o.value, name, role, label: o.text.trim(), initials });
+    }
+    return items;
+  }
+
+  function renderReceiverDropdown(query = '') {
+    const listEl = document.getElementById('receiverDropdownList');
+    const sel = document.getElementById('petugas_menerima_id');
+    if (!listEl || !sel) return;
+    const q = query.trim().toLowerCase();
+    const items = getReceiverItems().filter(it => {
+      if (!q) return true;
+      return it.name.toLowerCase().includes(q)
+          || it.role.toLowerCase().includes(q)
+          || it.initials.includes(q);
+    });
+
+    if (items.length === 0) {
+      listEl.innerHTML = '<div class="px-3 py-3 text-center text-[11px] text-slate-400">Petugas tidak ditemukan.</div>';
+      return;
+    }
+
+    listEl.innerHTML = items.map(it => {
+      const isSel = sel.value === it.value;
+      const badge = it.initials.toUpperCase().slice(0, 3);
+      return `
+        <button type="button" onclick="selectReceiverOption('${it.value}')"
+                class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition cursor-pointer ${isSel ? 'bg-[#6558f5] text-white' : 'text-slate-700 dark:text-slate-200 hover:bg-[#efeffb] dark:hover:bg-slate-800'}">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-extrabold shrink-0 ${isSel ? 'bg-white/20 text-white' : 'bg-[#efeffb] dark:bg-indigo-950/60 text-[#6558f5] dark:text-indigo-300'}">${badge}</span>
+            <div class="min-w-0">
+              <div class="font-bold truncate">${it.name}</div>
+              <div class="text-[10px] ${isSel ? 'text-white/80' : 'text-slate-400'} truncate">${it.role}</div>
+            </div>
+          </div>
+          ${isSel ? '<i class="ph-bold ph-check text-sm shrink-0"></i>' : ''}
+        </button>
+      `;
+    }).join('');
+  }
+
+  function openReceiverDropdown() {
+    const listEl = document.getElementById('receiverDropdownList');
+    const inp = document.getElementById('receiverSearchInput');
+    if (!listEl) return;
+    renderReceiverDropdown('');
+    listEl.classList.remove('hidden');
+    if (inp) inp.select();
+  }
+
+  function filterReceiverOptions(val) {
+    const listEl = document.getElementById('receiverDropdownList');
+    if (listEl) listEl.classList.remove('hidden');
+    renderReceiverDropdown(val);
+  }
+
+  function selectReceiverOption(val) {
+    const sel = document.getElementById('petugas_menerima_id');
+    const inp = document.getElementById('receiverSearchInput');
+    const listEl = document.getElementById('receiverDropdownList');
+    if (!sel) return;
+    sel.value = val;
+    if (inp) {
+      const opt = sel.options[sel.selectedIndex];
+      inp.value = opt ? opt.text.trim() : '';
+    }
+    if (listEl) listEl.classList.add('hidden');
+    updateReceiverName();
+  }
+
+  function clearReceiverSelection() {
+    const sel = document.getElementById('petugas_menerima_id');
+    const inp = document.getElementById('receiverSearchInput');
+    if (sel) sel.value = '';
+    if (inp) { inp.value = ''; inp.focus(); }
+    updateReceiverName();
+    openReceiverDropdown();
+  }
+
+  document.addEventListener('click', function(e) {
+    const wrap = document.getElementById('receiverComboWrap');
+    const listEl = document.getElementById('receiverDropdownList');
+    if (wrap && listEl && !wrap.contains(e.target)) {
+      listEl.classList.add('hidden');
+      const sel = document.getElementById('petugas_menerima_id');
+      const inp = document.getElementById('receiverSearchInput');
+      if (sel && inp) {
+        inp.value = sel.value ? sel.options[sel.selectedIndex].text.trim() : '';
+      }
+    }
+  });
+
+  // Initialize receiver input on load (for Draft edit)
+  updateReceiverName();
 
   // 5. Shift & Handover Time Synchronization
   function handleShiftChange(sel) {
