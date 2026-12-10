@@ -443,13 +443,20 @@ function get_report_share_token(int $reportId, string $nomorLaporan): string {
  * Generate or return per-session CSRF token.
  */
 function csrf_token(): string {
+    static $cachedToken = '';
+    if ($cachedToken !== '') {
+        return $cachedToken;
+    }
+    if (!empty($_SESSION['csrf_token']) && is_string($_SESSION['csrf_token'])) {
+        $cachedToken = $_SESSION['csrf_token'];
+        return $cachedToken;
+    }
     if (session_status() === PHP_SESSION_NONE) {
         return '';
     }
-    if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    }
-    return $_SESSION['csrf_token'];
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $cachedToken = $_SESSION['csrf_token'];
+    return $cachedToken;
 }
 
 /**

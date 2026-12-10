@@ -936,12 +936,15 @@
 
       function ensureFormCsrf(form) {
         if (!csrfToken || !form || (form.method || '').toUpperCase() !== 'POST') return;
-        if (!form.querySelector('input[name="csrf_token"]')) {
+        const existing = form.querySelector('input[name="csrf_token"]');
+        if (!existing) {
           const inp = document.createElement('input');
           inp.type = 'hidden';
           inp.name = 'csrf_token';
           inp.value = csrfToken;
           form.appendChild(inp);
+        } else if (!existing.value) {
+          existing.value = csrfToken;
         }
       }
 
