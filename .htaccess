@@ -6,8 +6,8 @@
 # 1. Default Index
 DirectoryIndex index.php dashboard.php
 
-# 2. Disable Directory Browsing
-Options -Indexes +FollowSymLinks
+# 2. Disable Directory Browsing (cPanel / LiteSpeed compatible)
+Options -Indexes +SymLinksIfOwnerMatch
 
 # 3. Protect Sensitive Files & Directories
 <FilesMatch "^\.(?!well-known)|\.env|composer\.(json|lock)|Dockerfile|docker-compose\.yml|tailwind\.config\.js|\.(sql|md|log)$">
@@ -16,6 +16,7 @@ Options -Indexes +FollowSymLinks
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteBase /
 
     # Block access to hidden files, internal directories, and backups
     RewriteRule ^(\.git|\.env|docker|tests|docs|includes|config|storage) - [F,L]
